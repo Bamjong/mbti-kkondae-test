@@ -1,0 +1,26 @@
+/**
+ * MBTI별 꼰대 테스트 — 데이터·점수 엔진 공개 API (SPEC 섹션 5, #1 ↔ #2 계약).
+ * 모두 순수 함수, 동일 입력 → 동일 출력, 런타임 의존성 0.
+ */
+
+export type { TestResult, TestResultInput } from './result';
+
+export { calculateScore, getBand, detectMbti, getQuestionMax, getTotalMax } from './score';
+export {
+  encodeResultCode,
+  decodeResultCode,
+  getTestResult,
+  getResultByCode,
+  DEFAULT_BASE_URL,
+} from './result';
+export { buildShareText, buildShareUrl } from './share';
+
+// #2(FE)가 데이터와 타입을 한 곳에서 import할 수 있게 재노출한다.
+export type { MbtiType, MbtiMeta } from '../data/mbti';
+export { MBTI_TYPES, MBTI_META, isMbtiType, getMbtiMeta } from '../data/mbti';
+export type { BandId, Band } from '../data/bands';
+export { BANDS, BAND_IDS, BAND_MAP, getBandMeta } from '../data/bands';
+export type { Question, Choice, QuestionCategory, MbtiLetter } from '../data/questions';
+export { QUESTIONS, getQuestion } from '../data/questions';
+export type { ResultCard, ResultCardKey } from '../data/results';
+export { RESULT_CARDS, RESULT_CARD_LIST, getResultCard } from '../data/results';

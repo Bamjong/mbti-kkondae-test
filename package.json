@@ -1,0 +1,16 @@
+{
+  "name": "mbti-kkondae-test",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MBTI별 꼰대 테스트 (10문항) — 데이터·점수 엔진(#1) 최소 설정. UI/빌드 스캐폴딩은 #2에서 합류합니다.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
