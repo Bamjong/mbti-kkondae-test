@@ -17,6 +17,43 @@ export { buildShareText, buildShareUrl, parseNickname, buildChallengeUrl } from 
 export { compareResults } from './compare';
 export type { FriendComparison } from './compare';
 
+// v0.5 랭킹·서열표 (#7)
+export {
+  RANK_TIERS,
+  getRankTier,
+  LIVE_MIN_SAMPLE,
+  rankingStatsFromApi,
+  mergeRankingStats,
+  resolveRankingStats,
+  computeRankBadge,
+  computeTypeRanking,
+  binHistogram,
+} from './ranking';
+export type {
+  RankTierId,
+  RankTier,
+  RankingSource,
+  MbtiAggregate,
+  RankingApiResponse,
+  RankingStats,
+  RankBadge,
+  TypeRankingRow,
+  HistogramBin,
+} from './ranking';
+export { BASELINE_RANKING_STATS } from '../data/rankingSeed';
+export { fetchRanking, recordResult } from './rankingApi';
+export type { RankingApiOptions } from './rankingApi';
+export {
+  PARTY_MAX_ENTRIES,
+  sortPartyRanking,
+  encodePartyParam,
+  parsePartyParam,
+  buildPartyUrl,
+  parsePartyInput,
+  mergePartyEntries,
+} from './party';
+export type { PartyEntry, PartyRankRow } from './party';
+
 // #2(FE)가 데이터와 타입을 한 곳에서 import할 수 있게 재노출한다.
 export type { MbtiType, MbtiMeta } from '../data/mbti';
 export { MBTI_TYPES, MBTI_META, isMbtiType, getMbtiMeta } from '../data/mbti';

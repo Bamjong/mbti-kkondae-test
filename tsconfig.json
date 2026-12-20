@@ -11,5 +11,5 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["src/data/**/*.ts", "src/engine/**/*.ts"]
+  "include": ["src/data/**/*.ts", "src/engine/**/*.ts", "functions/**/*.ts"]
 }
