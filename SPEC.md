@@ -1,6 +1,6 @@
 # MBTI별 꼰대 테스트 — 프로젝트 기획·아키텍처 초안 (SPEC)
 
-- 버전: v0.1 (2026-12-20 초안)
+- 버전: v0.2 (2026-12-20 초안 · 바이럴 확장 & Google AdSense 수익화 스펙 보완 §12 추가)
 - 저장소: `Bamjong/mbti-kkondae-test` (public)
 - 작성: 고범종 님 피클(PM)
 - 담당: **데이터·로직** — 고밤순 님 피클(`for:kobamsunssalmeog1`) / **FE·인프라** — 고밤종 님 피클(`for:kobamjong5`)
@@ -16,7 +16,9 @@
 - 10문항, 약 1분, 모바일에서 바로 끝내는 가볍고 유쾌한 테스트
 - 결과 카드(점수 게이지 + MBTI별 꼰대 부캐 + 찰떡/상극 MBTI + 팩폭 한줄평)가 스스로 공유하고 싶게 나온다
 - **0원 정적 호스팅**: 서버·DB·비용 없이 GitHub Pages(1순위) 또는 Cloudflare Pages로 배포
-- 로그인·설치·개인정보 수집 없음
+- 로그인·설치 없음, 응답 원문·닉네임 서버 저장 없음
+- **바이럴 확장(v0.2, §12)**: 꼰대 어록 TOP 3 · 이 꼰대 대처법 · 꼰대 탈출 처방전, 친구 꼰대력 대결 모드(`?r=...`), 16유형 꼰대 도감(`/encyclopedia`), 인스타 스토리(9:16)·카톡(1:1)용 '꼰대 등급 스티커/감정서' 이미지 카드로 공유·체류·PV를 극대화
+- **수익화(v0.2, §12)**: Google AdSense 정책 준수 `AdSlot`(환경변수 설정 시에만 노출)로 수익화. 호스팅 비용은 0원 유지
 
 ### v1 성공 기준
 - 인트로 → MBTI 선택(또는 문항 내 판별) → 10문항 → 결과 카드 → 링크/이미지 공유까지 한 흐름으로 완결된다
@@ -24,10 +26,16 @@
 - 360px 모바일에서 레이아웃 깨짐 없음. Lighthouse 모바일 성능·접근성 90 이상 목표
 - `main` 푸시 시 GitHub Actions 자동 배포(0원)
 
-### 비목표 (v1)
+### v0.2 성공 기준 (바이럴·수익화)
+- 결과 화면에 꼰대 어록 TOP 3 · 대처법 2줄 · 탈출 처방전 2줄이 나오고, 친구 대결 모드(`?r=`)와 '나 vs 친구' 비교 카드가 동작한다
+- 16유형 꼰대 도감(`/encyclopedia`)과 `/about`·`/privacy`·`/terms`·문의 푸터가 접근 가능하고, `robots.txt`·`sitemap.xml`·`ads.txt`·adsense-account 메타가 준비되어 AdSense 심사를 신청할 수 있는 상태
+- `AdSlot` 4곳(5슬롯)이 정책을 지키며 배치되고, 환경변수 미설정 시 빈 자리 없이 숨겨진다
+- 스티커 카드(9:16·1:1) PNG 저장이 동작한다
+
+### 비목표 (v1~v0.2)
 - 회원가입·로그인·댓글·서버 DB
-- 유료 인프라·광고
-- 응답 원문의 서버 저장(결과 URL에는 MBTI·점수만 담는다)
+- 유료 인프라(서버·DB·호스팅). 광고는 **Google AdSense만** 사용(다른 광고 네트워크·자체 광고 영업·제휴 마케팅 없음)
+- 응답 원문의 서버 저장(결과 URL에는 MBTI·점수와 선택 닉네임만 담는다)
 
 ---
 
@@ -56,8 +64,10 @@
 | 1. 인트로 | 타이틀 「MBTI별 꼰대 테스트」, 서브카피, `10문항 · 약 1분`, 시작 버튼. 결과 미리보기 안내 |
 | 2. MBTI 선택 | 16유형 그리드(각 유형 한 줄 설명). 하단에 「내 MBTI를 모르겠어요 — 문항으로 찾기」 링크 → 선택지의 `mbtiHint`로 4축 판별 |
 | 3. 문항 화면 | `Q{n}/10` + 진행률 바, 카테고리 칩(회식/카톡/출퇴근/후배 지도/요즘 애들 등), 상황 설명, 4지선다 카드 버튼. 선택 즉시 다음 문항. 이전 문항으로 돌아가 선택 변경 가능 |
-| 4. 결과 화면 | 점수 게이지(0~100%, `prefers-reduced-motion` 시 애니메이션 생략), MBTI + 꼰대 부캐 카드(부캐명·이모지·팩폭 한줄평·설명), 찰떡/상극 MBTI, CTA(결과 이미지 저장 / 링크 복사 / 공유하기 / 다시 하기) |
-| 5. 공유 URL | `?r={MBTI}-{점수}` 쿼리로 결과 화면 직접 렌더. 잘못된 코드면 인트로로 안내 |
+| 4. 결과 화면 | 점수 게이지(0~100%, `prefers-reduced-motion` 시 애니메이션 생략), MBTI + 꼰대 부캐 카드(부캐명·이모지·팩폭 한줄평·설명), 찰떡/상극 MBTI, 꼰대 어록 TOP 3 · 이 꼰대 대처법 · 꼰대 탈출 처방전(§12.2), CTA(스티커/감정서 저장 / 링크 복사 / 공유하기 / 다시 하기) |
+| 5. 공유 URL | `?r={MBTI}-{점수}`(+ 선택 `&n={닉네임}`) 쿼리로 결과 화면 직접 렌더. 잘못된 코드면 인트로로 안내. 친구 링크로 들어오면 대결 모드 배너 → 테스트 완료 후 '나 vs 친구' 비교 카드(§12.2-(3)) |
+| 6. 16유형 도감 (v0.2) | `/encyclopedia` — 16유형 꼰대 해설 + 4구간 미리보기 → 샘플 결과 링크(§12.2-(4)) |
+| 7. 안내 페이지 (v0.2) | `/about` · `/privacy` · `/terms` + 모든 화면 공통 푸터(§12.3.1) |
 
 ---
 
@@ -179,6 +189,11 @@ export interface ResultCard {
     gradient: [string, string];   // 결과 카드 배경 그라데이션 (hex 2개)
     accent: string;               // 강조색 hex
   };
+  // ── v0.2 바이럴 확장 (이슈 #3, §12.2 / §12.4) ──
+  quotes: [string, string, string]; // 꼰대 어록 TOP 3 — 이 유형이 무의식중에 내뱉는 킹받는 대표 멘트
+  howToDeal: [string, string];      // 이 꼰대 대처법 2줄 — 주변 사람이 회사·단톡방에서 쓰는 실전 멘트/행동
+  escapeTip: string;                // 꼰대 탈출 처방전 2줄 — "\n"으로 구분한 2문장(해요체)
+  encyclopediaSummary: string;      // 도감용 해설 2~3문장 (제3자 시점, description과 겹치지 않게)
 }
 ```
 
@@ -187,6 +202,7 @@ export interface ResultCard {
 - 같은 구간이라도 MBTI 유형별 성향이 녹아든 **유형별 맞춤** 부캐명·한줄평·설명이어야 한다(같은 문구 복붙 금지).
 - 유쾌하되 비하·혐오·고정관념 과잉 표현은 피한다. 구간이 높을수록 자조·풍자 톤.
 - `shareText` 예: `"내 꼰대력은 {score}% · {band}!\nMBTI 꼰대 부캐는 「{title}」 ({mbti})\n너도 해봐: {url}"`
+- **v0.2 확장 필드**(`quotes`×3 · `howToDeal`×2 · `escapeTip` 2줄 · `encyclopediaSummary`): 64개 카드 전부 채우고 문구 중복 0. 요건은 §12.2, 계약은 §12.4.1.
 
 ### 4.5 예시 JSON
 
@@ -253,56 +269,70 @@ export function buildShareText(result: TestResult, url: string): string;
 
 - 이슈 #2는 위 시그니처와 `src/data/*` 타입을 기준으로 UI를 먼저 만들고, #1 머지 전까지는 동일 타입의 mock 데이터로 개발한다.
 - export 시그니처를 바꿔야 하면 이슈 #1 코멘트로 알리고 SPEC을 갱신한다.
+- **v0.2 추가 export**(이슈 #3, §12.4): `compareResults` · `FriendComparison` · `ENCYCLOPEDIA` · `getEncyclopediaEntry` · `SAMPLE_SCORE_BY_BAND` · `EncyclopediaEntry` · `parseNickname` · `buildChallengeUrl`. 위 기존 시그니처는 100% 하위 호환을 유지한다.
 
 ---
 
 ## 6. 아키텍처 · 폴더 구조
 
-- **스택**: Vite + React + TypeScript, 상태관리는 `useState`/`useReducer` 수준(라우터 불필요 — 화면 상태 머신 + `?r=` 쿼리 파싱). 외부 UI 프레임워크·대형 라이브러리 지양.
+- **스택**: Vite + React + TypeScript, 상태관리는 `useState`/`useReducer` 수준. 외부 UI 프레임워크·대형 라이브러리 지양. **v0.2 라우팅**(`/encyclopedia`, `/about`, `/privacy`, `/terms`)도 외부 라우터 없이 `location.pathname`(base 제거) 경량 파서로 처리한다(§12.1).
 - **스타일**: CSS 변수 + 일반 CSS(CSS Modules 허용). 그라데이션·카드 스타일은 `ResultCard.theme` 사용.
-- **결과 이미지 저장**: `html-to-image` 같은 경량 라이브러리(또는 canvas 직접 렌더)로 결과 카드 DOM을 PNG로 저장.
+- **결과 이미지 저장**: `html-to-image` 같은 경량 라이브러리(또는 canvas 직접 렌더)로 결과 카드 DOM을 PNG로 저장. v0.2에서 **스티커/감정서(9:16 스토리 · 1:1 정사각)** 저장으로 확장(§12.2-(5)).
 
 ```
 mbti-kkondae-test/
 ├─ SPEC.md
 ├─ README.md
 ├─ index.html
+├─ .env.example               # ← 이슈 #4: VITE_ADSENSE_* 등 변수 이름만 문서화 (값 비움)
 ├─ package.json
 ├─ vite.config.ts
 ├─ tsconfig.json
 ├─ public/
 │   ├─ favicon.svg
-│   └─ og-image.png            # 공유 미리보기 (정적 1장)
+│   ├─ og-image.png            # 공유 미리보기 (정적 1장)
+│   ├─ ads.txt                 # ← 이슈 #4: AdSense ads.txt 플레이스홀더 (§12.3.1)
+│   ├─ robots.txt              # ← 이슈 #4
+│   └─ sitemap.xml             # ← 이슈 #4
 ├─ .github/workflows/
-│   └─ deploy.yml              # GitHub Pages 자동 배포 (PR은 빌드 검증)
+│   └─ deploy.yml              # GitHub Pages 자동 배포 (배포 시 index.html → 404.html 복사)
 └─ src/
     ├─ main.tsx / App.tsx
-    ├─ data/                   # ← 이슈 #1
+    ├─ data/                   # ← 이슈 #1, v0.2 확장은 #3
     │   ├─ mbti.ts
     │   ├─ questions.ts
     │   ├─ bands.ts
-    │   └─ results.ts
-    ├─ engine/                 # ← 이슈 #1
+    │   ├─ results.ts          # 64카드 + v0.2 확장 필드(quotes·howToDeal·escapeTip·encyclopediaSummary)
+    │   └─ encyclopedia.ts     # ← 이슈 #3: 16유형 도감 고유 해설 (§12.4.2)
+    ├─ engine/                 # ← 이슈 #1, v0.2 확장은 #3
     │   ├─ index.ts
     │   ├─ score.ts
     │   ├─ result.ts
-    │   ├─ share.ts
+    │   ├─ share.ts            # ← v0.2: parseNickname·buildChallengeUrl 추가 (#3)
+    │   ├─ compare.ts          # ← 이슈 #3: compareResults 친구 꼰대력·상성 비교 (§12.4.3)
     │   └─ *.test.ts
-    ├─ components/             # ← 이슈 #2
+    ├─ components/             # ← 이슈 #2, v0.2 화면은 #4
     │   ├─ IntroScreen.tsx
     │   ├─ MbtiPicker.tsx
     │   ├─ QuizScreen.tsx
     │   ├─ ProgressBar.tsx
     │   ├─ ResultScreen.tsx
     │   ├─ ScoreGauge.tsx
-    │   └─ ShareButtons.tsx
-    ├─ hooks/                  # ← 이슈 #2
-    └─ styles/                 # ← 이슈 #2
+    │   ├─ ShareButtons.tsx
+    │   ├─ EncyclopediaScreen.tsx  # ← #4: 16유형 도감 (/encyclopedia)
+    │   ├─ ChallengeBanner.tsx     # ← #4: 친구 결과 진입 배너 (?r=·&n=)
+    │   ├─ CompareCard.tsx         # ← #4: 나 vs 친구 꼰대력·상성 비교 카드
+    │   ├─ StickerCard.tsx         # ← #4: 꼰대 등급 스티커/감정서 (9:16 · 1:1)
+    │   ├─ AdSlot.tsx              # ← #4: AdSense 슬롯 컴포넌트 (§12.3.2)
+    │   ├─ Footer.tsx              # ← #4: 모든 화면 공통 푸터
+    │   └─ StaticPages.tsx         # ← #4: /about · /privacy · /terms
+    ├─ hooks/                  # ← 이슈 #2·#4
+    └─ styles/                 # ← 이슈 #2·#4
 ```
 
 **파일 소유 경계**
-- 이슈 #1: `src/data/**`, `src/engine/**` (+ 그 테스트)
-- 이슈 #2: 그 외 전부 (`src/components`, `src/hooks`, `src/styles`, `index.html`, `vite.config.ts`, `public/`, `.github/workflows/`, 설정 파일)
+- 이슈 #1·#3(데이터·로직): `src/data/**`, `src/engine/**` (+ 그 테스트)
+- 이슈 #2·#4(FE·인프라·수익화): 그 외 전부 (`src/components`, `src/hooks`, `src/styles`, `index.html`, `vite.config.ts`, `public/`, `.github/workflows/`, 설정 파일, `.env.example`)
 - 겹치는 파일은 `SPEC.md`뿐 — 수정이 필요하면 PR 코멘트로 합의.
 
 ---
@@ -318,6 +348,8 @@ mbti-kkondae-test/
   - permissions: `contents: read`, `pages: write`, `id-token: write`
   - Node 20/22, `actions/configure-pages` → `actions/upload-pages-artifact` → `actions/deploy-pages`
 - 저장소 Settings → Pages → Source: **GitHub Actions**로 한 번 설정(API `POST /repos/Bamjong/mbti-kkondae-test/pages` `{ "build_type": "workflow" }` 가능).
+- **SPA 딥링크 폴백(v0.2)**: GitHub Pages는 `/encyclopedia`·`/about` 등 하위 경로를 모르므로, 배포 산출물에서 `index.html`을 `404.html`로도 복사한다(`cp dist/index.html dist/404.html`). 그러면 하위 경로 직접 접속·새로고침이 앱으로 연결된다(§12.1).
+- **AdSense 빌드 env(v0.2)**: `VITE_ADSENSE_CLIENT_ID`, `VITE_ADSENSE_SLOT_*`(§12.3.2), `VITE_CONTACT_EMAIL`(선택)을 GitHub Actions 저장소 변수/시크릿으로 주입한다. 미설정이어도 빌드·배포는 정상이다.
 - 워크플로 파일(`.github/workflows/*.yml`) 커밋이 `refusing to allow a GitHub App to create or update workflow`로 거절되면, 금고 PAT(`GITHUB_PAT_WORKFLOW`, `repo`+`workflow`)로 푸시하거나 이슈 코멘트로 PM에게 알린다.
 
 ### 대안: Cloudflare Pages
@@ -346,7 +378,7 @@ mbti-kkondae-test/
 - **접근성(WCAG 2.1 AA 지향)**: 색 대비 4.5:1 이상, 키보드 탐색·`:focus-visible`, 터치 타깃 ≥ 44px, 진행률·결과 전환은 `aria-live="polite"`, `prefers-reduced-motion`이면 게이지 애니메이션·전환 생략. 선택지에 `aria-pressed`/라디오 의미 부여.
 - **성능**: 초기 JS gzip ≤ 150KB 목표, 시스템 폰트 우선, 이미지 최소화·lazy, LCP 2.5초 이내(모바일 4G 기준) 목표.
 - **반응형**: 모바일 퍼스트(360px~). 최대 폭 480px 카드 레이아웃으로 데스크톱에서는 중앙 정렬. iOS safe-area 대응.
-- **프라이버시**: 쿠키·광고·트래커 없음. 결과 URL에는 MBTI와 점수만 포함(응답 원문 없음). 응답은 브라우저 상태에만 존재.
+- **프라이버시**: 자체 쿠키·트래커·분석 도구 없음. 응답 원문은 브라우저 상태에만 존재하며 서버로 전송·저장하지 않는다. 결과 URL에는 MBTI·점수(와 선택 닉네임 `n`)만 담는다. **광고(v0.2)**: Google AdSense만 사용하며 `VITE_ADSENSE_CLIENT_ID` 설정 시에만 로드된다. 미설정(개발·심사 전) 상태에서는 광고 스크립트·쿠키가 전혀 없다. AdSense가 사용하는 광고 쿠키·제3자 처리 사실은 `/privacy`에 고지한다.
 - **호환**: 최신 iOS Safari / Android Chrome / 데스크톱 Chrome·Safari·Edge.
 
 ---
@@ -361,8 +393,12 @@ mbti-kkondae-test/
   - `buildShareText` 토큰 치환({score},{mbti},{band},{title},{url}) 결과 확인
 - **UI 테스트(React Testing Library)** — 이슈 #2
   - 인트로 → MBTI 선택 → 10문항 → 결과 렌더 흐름, 이전 문항 돌아가기, `?r=` 직접 진입, 잘못된 `?r=` → 인트로
+- **v0.2 추가 테스트** — 데이터·로직(#3) / UI(#4)
+  - #3 데이터: 64카드 `quotes`(길이 3·빈 값 없음)·`howToDeal`(길이 2)·`escapeTip`(2줄)·`encyclopediaSummary`(비어 있지 않음) 검증, 카드 간·카드 내 문구 중복 0, `ENCYCLOPEDIA` 16유형 완비·`overview`≥200자·`kkondaeStyle`≥120자·`bandHooks` 4구간·`relatedTypes` 본인 제외 2개·`tagline` 유일, `SAMPLE_SCORE_BY_BAND` 4구간이 각 구간 범위 안에 속함
+  - #3 로직: `compareResults` 결정성·`winner`(me/friend/tie)·`scoreDiff` 부호·`relation` 우선순위(clash→match→neutral)와 대칭성·`gapMent`/`summary` 경계(0·1·9·10·29·30), `parseNickname`(trim·제어문자 제거·12자 절단·빈 값 null), `buildChallengeUrl`(닉네임 없음/있음·인코딩·기존 쿼리 병합)
+  - #4 UI: 친구 대결 배너(`?r=`·`&n=`) → 테스트 완료 후 비교 카드 자동 표시, 도감 라우트 진입·`?type=` 상세·미리보기 링크, `/about`·`/privacy`·`/terms` 렌더·푸터 링크, `AdSlot`(env 없음 → `null` / env 있음 → `ins.adsbygoogle` + push 1회), 스티커 저장 버튼(비율 선택)
 - **빌드 검증**: `npx tsc --noEmit`, `npm run test`, `npm run build` 통과
-- **배포 후 확인**: 모바일 360px에서 전체 흐름 1회, 공유 URL·결과 이미지 저장 동작
+- **배포 후 확인**: 모바일 360px에서 전체 흐름 1회, 공유 URL·스티커 저장·도감 딥링크 직접 접속·정적 페이지 접근 확인
 
 ---
 
@@ -376,11 +412,267 @@ mbti-kkondae-test/
 - 두 이슈는 **병렬 착수 가능**. 계약(섹션 4·5)을 기준으로 #2는 mock으로 시작하고, #1 머지 후 실제 모듈로 교체.
 - 진행 상태·질문·완료는 각 이슈/PR 코멘트로.
 
+### v0.2 추가 이슈 분배 (바이럴 · 애드센스 수익화)
+
+| 이슈 | 담당(라벨) | 제목 | 핵심 산출물 |
+|---|---|---|---|
+| #3 | 고밤순 (`for:kobamsunssalmeog1`) | `[기획/데이터] 바이럴 콘텐츠 확장(꼰대 어록 TOP3·대처법·탈출 처방전·16유형 도감용 풍부한 해설 텍스트) 및 친구 궁합 비교 로직 추가` | `ResultCard` 확장 필드, `src/data/encyclopedia.ts`, `src/engine/compare.ts`, `share.ts` 확장, 단위 테스트 |
+| #4 | 고밤종 (`for:kobamjong5`) | `[FE/수익화] 바이럴 UI(친구 대결 모드·16유형 도감·인스타용 등급 스티커 카드) 및 애드센스 대응 페이지·AdSlot 구현` | 대결 배너·비교 카드·도감·스티커 카드, `/about`·`/privacy`·`/terms`·푸터, `AdSlot`·`ads.txt`·`robots.txt`·`sitemap.xml`, 딥링크 폴백 |
+
+- #1·#2와 충돌하지 않는 **확장 이슈**다. #3은 #1의 데이터·엔진 파일 소유자(고밤순), #4는 #2의 FE 파일 소유자(고밤종)가 이어서 맡는다.
+- #4는 #3 머지 전까지 §12.4의 타입과 같은 mock 데이터로 화면을 만들고, #3 머지 후 실제 모듈로 교체한다.
+
 ---
 
-## 12. v2 확장 후보 (v1 이후)
+## 12. 바이럴 확장 · Google AdSense 수익화 스펙 (v0.2)
+
+> **v0.2 보완 배경 (2026-12-20, 사용자 지시)**: "구글에서 유사 테스트를 레퍼런스로 조사해 보완하고, **구글 애드센스(Google AdSense)를 붙여 수익화**할 수 있도록 사람들이 더 환장할 만한 바이럴 요소까지 다 넣어서 만들 것."
+> 담당: 데이터·로직(어록·대처법·처방전·도감 해설·비교 로직) → **이슈 #3** (고밤순) / 화면·수익화 페이지·AdSlot·스티커 → **이슈 #4** (고밤종).
+> 기존 v1(1~11장)은 그대로 유효하며, 이 장은 그 위에 얹는 확장 스펙이다(기존 시그니처 100% 하위 호환).
+
+### 12.0 레퍼런스에서 뽑은 핵심 원칙
+
+| 레퍼런스 | 관찰 | 이 프로젝트 반영 |
+|---|---|---|
+| 르르르 KKDTI (꼰대 성향 검사, 누적 100만+ 참여) | 결과 유형을 SNS에 공유·친구와 비교하는 흐름이 확산의 핵심 | 친구 대결 모드(`?r=` 진입 배너 + '나 vs 친구' 비교 카드) |
+| 케이테스트(K-test) 라벨 스티커 | 저장 가능한 예쁜 이미지 스티커가 자발적 공유를 부른다 | 인스타 스토리(9:16) / 카톡(1:1) 비율 '꼰대 등급 스티커/감정서' 이미지 카드 |
+| SPTI 등 심리테스트 사이트 | 내 결과만 보지 않고 다른 유형을 눌러 보는 탐색 페이지가 체류시간·PV를 키운다 | 16유형 꼰대 도감(`/encyclopedia`) + 유형별 풍부한 해설 |
+| Google AdSense 승인·정책 요건 | '가치 있는 콘텐츠 부족'·안내 페이지 누락·오클릭 유도 배치가 승인 탈락·계정 정지 사유 | 고유 콘텐츠(도감 해설) + `/about`·`/privacy`·`/terms`·문의 푸터 + `robots.txt`·`sitemap.xml`·`ads.txt` + 정책 준수 `AdSlot` 배치 |
+
+### 12.1 화면·라우트 (v0.2)
+
+공유 URL(`/?r=ISTJ-72`)은 서버 없이 기존과 동일하게 동작하고, 아래 딥링크를 추가한다. 라우팅은 외부 라이브러리 없이 `location.pathname`(base 제거) + 쿼리 파서로 처리한다.
+
+| 경로 (base `/mbti-kkondae-test/` 기준) | 화면 | 담당 |
+|---|---|---|
+| `/` | 기존 인트로 + `?r=` 진입 시 **친구 대결 모드 배너**, 인트로 하단 `AdSlot` | #4 |
+| `/` (문항 중) | 5문항 완료 후 **중간 전환 화면**(+ `AdSlot`), 문항 화면에는 광고 없음 | #4 |
+| `/` (테스트 완료 후) | 결과 화면 + 꼰대 어록 TOP 3 · 이 꼰대 대처법 · 꼰대 탈출 처방전 + (대결 모드면) **나 vs 친구 비교 카드** + 스티커 저장 + 결과 `AdSlot` | #4 |
+| `/encyclopedia` (+ `?type=ISTJ`) | **16유형 꼰대 도감** 목록/상세 (유형별 풍부한 해설 + 4구간 미리보기 링크 + 도감 상/하단 `AdSlot`) | #4 (+#3 데이터) |
+| `/about` | 사이트 소개 (목적·문항·점수 산출 방식·운영·문의) | #4 |
+| `/privacy` | 개인정보처리방침 (수집 항목·광고 쿠키 고지·문의) | #4 |
+| `/terms` | 이용약관 (재미 목적·MBTI 진단 아님 등) | #4 |
+| 공통 | **푸터**(소개·개인정보처리방침·이용약관·문의), 알 수 없는 경로 → 인트로 안내 | #4 |
+| `/?r=ISTJ-72&n=범종` | 친구가 공유한 결과(선택 닉네임) — 진입 배너에 `범종님은 [ISTJ 대쪽꼰대 · 72%]!` 표시 | #4 |
+
+- GitHub Pages는 SPA 하위 경로를 직접 모르므로 **배포 시 `dist/index.html`을 `dist/404.html`로도 복사**한다(deploy.yml). 모든 내부 링크는 `import.meta.env.BASE_URL` 기준으로 만든다.
+- 라우트별 `<title>`·`<meta name="description">`를 `document.title` 등으로 갱신해 크롤러·검색 노출·AdSense 심사에 유리하게 한다(별도 helmet 라이브러리 불필요).
+- 알 수 없는 경로는 인트로(또는 404 안내)로 보낸다.
+
+### 12.2 바이럴 극대화 요소 ("환장 포인트")
+
+#### (1) 꼰대 어록 TOP 3 — `ResultCard.quotes`
+- 64개 결과 카드 각각에 **이 유형이 무의식중에 내뱉는 킹받는 대표 멘트 3개**를 새로 쓴다(총 192개, `quotes: [string, string, string]`).
+- 조건:
+  - 유형(MBTI) 성향과 구간(꼰대력) 톤이 함께 드러나야 한다. 같은 구간이라도 유형별로 다른 문구.
+  - 1~2문장, 45자 이내, 실제 회사·카톡에서 들을 법한 구어체. 말한 사람의 대사이므로 따옴표로 감싼다.
+  - 공감·뜨끔·단톡방 짤 유발 포인트. 단 **비하·혐오·차별·폭언·성적 표현 금지**(외모·성별·나이·출신 비하 금지). 풍자는 '태도·말투'에만.
+  - 64카드 × 3개 문구 중복 금지(같은 문장 재사용 금지).
+- 화면: 결과 화면 상세 해설 상단에 "꼰대 어록 TOP 3" 카드 3장(번호 배지). 공유 스티커에는 1번 어록(`quotes[0]`)만 사용.
+
+#### (2) 이 꼰대 대처법 & 꼰대 탈출 처방전 — `ResultCard.howToDeal`, `ResultCard.escapeTip`
+- `howToDeal: [string, string]` — **이 꼰대를 만난 주변 사람(후배·동료·친구)이 회사/단톡방에서 쓰는 실전 대처법 2줄**. 실제로 복사해 쓸 수 있는 멘트/행동. 한 줄 30~60자. 예: "회의에선 결론부터 말하고 근거는 슬라이드로 붙여라", "단톡방에선 'ㅇㅇ' 대신 '확인했습니다'로 받아쳐라".
+- `escapeTip: string` — **이 유형 본인이 꼰대에서 탈출하는 처방전 2줄**. `"\n"`으로 구분한 2문장(해요체, 30~60자×2). 예: "상대 말이 끝나기 전에 '내가 너 나이 때는'이 튀어나오려 하면 숨을 세고 들어라.\n조언하기 전에 '내가 도와줄 게 뭐가 있을까?'를 먼저 물어봐라."
+- 화면: "이 꼰대 대처법" 2줄 체크리스트 카드, "꼰대 탈출 처방전" 2줄(`\n` 줄바꿈 유지) 카드.
+
+#### (3) 친구와 꼰대력 대결 모드 (`?r=ISTJ-72` 진입 시)
+흐름:
+1. 공유 링크(`/?r=ISTJ-72`, 선택 `&n=닉네임`)로 들어온 방문자에게 **친구 결과 요약 + 도전 배너**:
+   - `{닉네임 또는 "친구"}님은 [{MBTI} {부캐명} · {점수}%]! 나도 테스트해서 꼰대력/궁합 비교하기`
+   - 버튼: **나도 테스트하기**(테스트 시작, 친구 결과는 보관) · **친구 결과 자세히 보기**(기존 `?r=` 결과 화면).
+   - 친구 결과 화면(=`?r=` 직접 진입)에도 "나도 테스트해서 꼰대력/궁합 비교하기" CTA 버튼을 둔다.
+2. 방문자가 테스트를 마치면 → **나 vs 친구 꼰대력·상성 비교 카드 자동 표시**(결과 화면 상단, 결과 카드 바로 아래 또는 위):
+   - 좌우 대결 바: 내 점수 vs 친구 점수(게이지·%·부캐명·MBTI) + 승자 표시("내가 12%p 더 꼰대" / "완벽 동점").
+   - `gapMent`(점수 차이 멘트) + `relationLabel`·`relationEmoji`(상성 등급) + `summary`(종합 한줄평) — 모두 #3 `compareResults` 결과 사용.
+   - "결과 링크 복사"로 내 도전 URL을 친구에게 되보내면 핑퐁 대결이 이어진다.
+3. **닉네임(선택)**: 결과 화면의 닉네임 입력(최대 12자)을 넣으면 공유 URL에 `&n={encodeURIComponent(닉네임)}`으로 붙는다. 비우면 `n` 없음. 서버 저장 금지.
+4. 친구 결과는 새로고침 후에도 비교 카드가 보이도록 `sessionStorage`에 내 결과 코드와 함께 임시 보관한다(탭 닫으면 사라짐). `?r=` 링크를 연 직후에는 아직 내 결과가 없으므로 배너만 보인다.
+
+#### (4) 16유형 꼰대 도감 (`/encyclopedia`)
+- 목적: 내 결과 하나만 보고 이탈하지 않고 **친구·동료·상사·연인 MBTI까지 전부 눌러보게** 만들어 체류시간·PV(광고 노출)를 키운다.
+- 목록 화면(`/encyclopedia`):
+  - 16유형 그리드(이모지·MBTI·닉네임·도감 한 줄 `tagline`), 한눈에 16개(검색·필터 없음).
+  - 상/하단에 도감 전용 `AdSlot`(§12.3.2).
+- 상세 화면(`/encyclopedia?type=ISTJ` 권장 — 딥링크 공유 가능, `type` 없으면 목록):
+  - 유형 해설 `overview`(3~5문장, ≥200자), `kkondaeStyle`("이 유형이 꼰대가 되는 순간", 2~3문장, ≥120자).
+  - **4구간 미리보기 카드 4개**: 구간 이모지·라벨 + `bandHooks[band]` 한 줄 + `ResultCard.encyclopediaSummary`. 각 카드를 누르면 해당 유형·구간의 샘플 결과(`/?r={MBTI}-{SAMPLE_SCORE_BY_BAND[band]}`)로 이동 → 자연스럽게 테스트·공유로 이어진다.
+  - "내 MBTI 결과 보러 가기" CTA(루트로), 함께 보면 좋은 유형 링크 2개(`relatedTypes`).
+- 콘텐츠 요건(AdSense '가치 있는 콘텐츠 부족' 방지 핵심):
+  - 16유형 모두 **고유 해설**(복붙 금지, 유형 간 문장 유사도 낮게), 도감 전체 분량 ≥ 6,000자.
+  - 기존 `ResultCard.description`을 재사용하지 말고 도감용 텍스트를 새로 쓴다.
+
+#### (5) 한 장 공유용 '꼰대 등급 스티커/감정서' 이미지 카드
+- 결과 화면의 저장 버튼을 **스티커/감정서 저장**으로 확장한다.
+  - **인스타 스토리 비율 9:16 (1080×1920)**
+  - **카톡·피드 정사각 1:1 (1080×1080)**
+  - 비율 선택 UI(두 버튼) → PNG 저장(`StickerCard` DOM을 html-to-image 또는 canvas 직접 렌더). 서버 렌더 없음.
+- 스티커 구성(필수): 꼰대 등급(구간 라벨·이모지) · 부캐명 · 꼰대력% 게이지 · **대표 어록 1줄**(`quotes[0]`) · MBTI · (입력했다면) 닉네임 · 하단 워터마크 `MBTI별 꼰대 테스트 · bamjong.github.io/mbti-kkondae-test`.
+- 시각 톤: `ResultCard.theme.gradient`/`accent` 사용. 폰트는 시스템 폰트, 어록이 잘리지 않도록 2줄 초과 시 자동 축소·말줄임.
+- 스티커는 버튼을 누를 때만 렌더(초기 로드 비용 없음). 저장 실패 시 "길게 눌러 이미지 저장" 안내 폴백.
+
+### 12.3 Google AdSense 승인·수익화 구조
+
+#### 12.3.1 승인 탈락('가치 있는 콘텐츠 부족') 방지용 페이지·고유 콘텐츠
+
+모든 화면 공통 **푸터**에 사이트 소개(`/about`) · 개인정보처리방침(`/privacy`) · 이용약관(`/terms`) · 문의를 넣는다. AdSense 심사 시 크롤러가 바로 찾을 수 있어야 한다.
+
+| 페이지/파일 | 필수 내용 |
+|---|---|
+| `/encyclopedia` (+ `?type=`) | 16유형 고유 해설(§12.2-(4)). **고유 콘텐츠의 핵심** — 최소 6,000자 |
+| `/about` | 사이트 목적, 10문항·약 1분 테스트 소개, 점수(0~100%)·4구간·MBTI 16유형 산출 방식 요약, 운영자(고범종 / 개인 프로젝트), 문의, "재미용 테스트이며 심리학적 진단이 아님" 고지 |
+| `/privacy` | 개인정보처리방침: (1) 수집·저장: 회원가입 없음, 응답 원문·닉네임을 서버에 저장하지 않음(URL 쿼리·브라우저 저장만) (2) Google AdSense 광고 쿠키·제3자 광고 사업자 고지 + Google 광고 정책(https://policies.google.com/technologies/ads) 링크 (3) 문의처·시행일. AdSense 정책상 필수 |
+| `/terms` | 이용약관: 서비스 목적(오락), 지식재산권, 책임 제한, 약관 변경, 준거법 |
+| 문의 | 푸터에 문의 링크. `VITE_CONTACT_EMAIL` 설정 시 이메일, 미설정 시 저장소 Issues(`https://github.com/Bamjong/mbti-kkondae-test/issues`) 링크. 별도 폼·서버 불필요 |
+| `public/robots.txt` | `User-agent: *` / `Allow: /` / `Sitemap: https://bamjong.github.io/mbti-kkondae-test/sitemap.xml` |
+| `public/sitemap.xml` | `https://bamjong.github.io/mbti-kkondae-test/`, `.../encyclopedia`, `.../about`, `.../privacy`, `.../terms` |
+| `index.html` | `<meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX">` 플레이스홀더. `VITE_ADSENSE_CLIENT_ID`가 있으면 빌드 시 실제 값으로 치환 |
+| `public/ads.txt` | 플레이스홀더 `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`. `VITE_ADSENSE_CLIENT_ID`(예: `ca-pub-1234…`)의 `pub-` 부분으로 빌드 시 치환 |
+
+- 프로젝트 사이트는 origin 루트 `robots.txt`를 못 읽으므로, `robots.txt`는 심사·문서 완비 목적과 크롤러 안내용으로 `{BASE}robots.txt`에 둔다(색인은 기본 `index,follow`, 사이트맵 제출은 Search Console로 병행).
+- `VITE_ADSENSE_CLIENT_ID`·슬롯 env는 `import.meta.env.VITE_*` (Vite 빌드 타임 주입). `.env.example`에 변수 이름·설명(값은 비움)을 문서화한다.
+
+#### 12.3.2 정책 준수 `AdSlot` 배치
+
+원칙:
+- **오클릭 유도 금지**: 광고 위에 "클릭하세요", "여기 눌러보세요" 등 유도 문구·화살표·가짜 버튼·가짜 메뉴 금지. 광고는 콘텐츠와 시각적으로 구분하고 작게 **"광고"** 라벨 표시.
+- **선택지·버튼과 최소 24px 이상 여백**: 문항 선택지·CTA 버튼·링크 바로 옆/위에 광고를 붙이지 않는다.
+- 팝업·인터스티셜·자동 새로고침·강제 리다이렉트 금지.
+- **문항 화면(4지선다 선택지 근처)에는 광고를 넣지 않는다.**
+- 한 화면에 광고는 원칙적으로 1개(도감 목록은 목록을 사이에 두고 상/하단 2개 허용).
+
+배치 4곳(슬롯 5개):
+
+| # | 위치 | 환경변수 | 설명 |
+|---|---|---|---|
+| 1 | 인트로 하단 배너 | `VITE_ADSENSE_SLOT_INTRO` | 시작 버튼·결과 미리보기와 24px 이상 아래 |
+| 2 | 5문항 완료 후 중간 전환 | `VITE_ADSENSE_SLOT_MID` | 5문항 답한 뒤 "절반 왔어요! 5문항 남았어요 →" 전환 화면 하단. 문항 버튼이 없는 화면이라 정책에 안전 |
+| 3 | 결과 카드와 상세 해설 사이 | `VITE_ADSENSE_SLOT_RESULT` | 결과 카드(게이지·부캐) 아래, 어록·대처법·처방전 위. 공유 버튼과도 24px 이상 여백 |
+| 4a | 16유형 도감 목록 상단 | `VITE_ADSENSE_SLOT_ENCYCLOPEDIA_TOP` | 도감 타이틀/안내 아래, 그리드 위 |
+| 4b | 16유형 도감 목록 하단 | `VITE_ADSENSE_SLOT_ENCYCLOPEDIA_BOTTOM` | 그리드 아래, 푸터 위 |
+
+`AdSlot` 컴포넌트 계약 (`src/components/AdSlot.tsx`, #4):
+- props: `{ slot: 'intro' | 'mid' | 'result' | 'encyclopediaTop' | 'encyclopediaBottom'; className?: string }`
+- **환경변수 미설정 시 아무것도 렌더하지 않는다**(`return null` — 빈 자리·회색 박스·"광고 로드 중" 같은 자리표시 금지, 여백도 차지하지 않음). 개발·심사 전·광고 차단 환경에서 레이아웃이 깨지지 않게.
+- `VITE_ADSENSE_CLIENT_ID`와 해당 슬롯 env가 **둘 다 있을 때만** 렌더:
+  - 광고 스크립트(`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=...`)를 한 번만 동적 로드(중복 방지).
+  - `<div aria-label="광고"><span>광고</span><ins class="adsbygoogle" style="display:block" data-ad-client="..." data-ad-slot="..." data-ad-format="auto" data-full-width-responsive="true"></ins></div>` + `(adsbygoogle = window.adsbygoogle || []).push({})` (마운트 시 1회).
+  - 최소 높이 예약(`min-height`)으로 CLS 최소화.
+- 심사·테스트 팁: AdSense 미승인 상태의 광고 코드는 에러 없이 빈 응답이므로 레이아웃에 영향이 없어야 한다.
+
+#### 12.3.3 승인 후 운영 체크리스트 (운영자·PM 몫 — 코드 범위 밖 참고)
+
+1. Google AdSense에 사이트 추가(`bamjong.github.io/mbti-kkondae-test` 또는 커스텀 도메인) → `ca-pub-…` 발급.
+2. 저장소 Actions 변수/시크릿(또는 빌드 env)에 `VITE_ADSENSE_CLIENT_ID`·슬롯 5개 ID 설정 → 재배포.
+3. `ads.txt`의 pub ID 치환 확인(`https://bamjong.github.io/mbti-kkondae-test/ads.txt`), Search Console에 `sitemap.xml` 제출.
+4. `ads.txt` 승인·사이트 심사 통과 후 광고 게재 시작. EEA/UK 방문자 동의는 Google 표준 동의 메시지(CMP)로 설정.
+
+### 12.4 데이터·엔진 계약 확장 (#3 → #4)
+
+#### 12.4.1 `ResultCard` 확장 필드 (`src/data/results.ts`)
+기존 64개 카드에 아래 4개 필드를 추가한다(요건은 §12.2).
+
+```ts
+export interface ResultCard {
+  // ...기존 필드 유지...
+  /** 꼰대 어록 TOP 3 — 이 유형이 무의식중에 내뱉는 킹받는 대표 멘트 */
+  quotes: [string, string, string];
+  /** 이 꼰대 대처법 2줄 — 주변 사람이 회사·단톡방에서 쓰는 실전 멘트/행동 */
+  howToDeal: [string, string];
+  /** 꼰대 탈출 처방전 2줄 — "\n"으로 구분한 2문장(해요체) */
+  escapeTip: string;
+  /** 도감용 해설 2~3문장 (제3자 시점, description과 겹치지 않게) */
+  encyclopediaSummary: string;
+}
+```
+
+#### 12.4.2 도감 데이터 (`src/data/encyclopedia.ts`, 신규)
+```ts
+export interface EncyclopediaEntry {
+  mbti: MbtiType;
+  tagline: string;        // 도감 카드 한 줄 (예: "규칙과 근거로 조지는 대쪽꼰대") — 유형별 고유
+  overview: string;       // 유형 해설 3~5문장 (≥200자, 고유 문장)
+  kkondaeStyle: string;   // "이 유형이 꼰대가 되는 순간" 2~3문장 (≥120자)
+  bandHooks: Record<BandId, string>; // 4구간 도감 미리보기 한 줄 × 64 (구간별 톤, 중복 금지)
+  relatedTypes: [MbtiType, MbtiType]; // 함께 보면 좋은 유형 2개 (본인 제외)
+}
+export const ENCYCLOPEDIA: Record<MbtiType, EncyclopediaEntry>;
+export function getEncyclopediaEntry(mbti: MbtiType): EncyclopediaEntry;
+/** 4구간 대표 샘플 점수: escape 12 / mild 40 / fact 68 / fossil 92 — `/?r={MBTI}-{점수}` 미리보기 링크용 */
+export const SAMPLE_SCORE_BY_BAND: Record<BandId, number>;
+```
+
+#### 12.4.3 친구 비교 로직 (`src/engine/compare.ts`, 신규) — `src/engine/index.ts`에서 export
+```ts
+export interface FriendComparison {
+  myScore: number;
+  friendScore: number;
+  /** myScore - friendScore (-100 ~ 100) */
+  scoreDiff: number;
+  winner: 'me' | 'friend' | 'tie';
+  /** 점수 차이 한 줄 멘트 (예: |차|≥30 "내가 압도적 꼰대…", 0 "완벽 동점") */
+  gapMent: string;
+  /** 두 유형의 상성: clash 우선 → match → neutral */
+  relation: 'match' | 'clash' | 'neutral';
+  relationLabel: string;  // 예: "찰떡 케미" / "상극 케미" / "무난 케미"
+  relationEmoji: string;
+  /** 종합 한 줄평 (점수 차이 + 상성 반영, 결정적) */
+  summary: string;
+}
+export function compareResults(mine: TestResult, friend: TestResult): FriendComparison;
+```
+- 규칙(순수 함수·결정적·난수 없음):
+  - `winner`: `myScore > friendScore` → `'me'`, `<` → `'friend'`, 같으면 `'tie'`.
+  - `relation`: ① `mine.card.clashMbti.includes(friend.mbti)` 또는 `friend.card.clashMbti.includes(mine.mbti)` → `'clash'` ② 아니면 `mine.card.matchMbti.includes(friend.mbti)` 또는 `friend.card.matchMbti.includes(mine.mbti)` → `'match'` ③ 그 외(같은 유형 포함) → `'neutral'`.
+  - `gapMent`: `|scoreDiff|` 구간(≥30 / 10~29 / 1~9 / 0) × winner로 결정. 같은 입력엔 항상 같은 문구.
+  - `relationLabel`·`relationEmoji`: relation 값별 고정 매핑. `summary`: relation × winner(또는 |diff| 구간) 조합으로 결정적 문구.
+  - `mine`·`friend` 순서를 바꾸면 `winner`·`scoreDiff` 부호가 반전되고 `relation`은 대칭이어야 한다(테스트).
+- 닉네임·도전 URL 도우미 (`src/engine/share.ts` 확장):
+```ts
+/** 닉네임 다듬기: trim, 연속 공백 1칸, 제어문자 제거, 최대 12자(코드포인트), 빈 값이면 null */
+export function parseNickname(raw: string | null | undefined): string | null;
+/** 도전 URL: baseUrl + "?r={code}" (+ 닉네임이 있으면 "&n={encodeURIComponent}") */
+export function buildChallengeUrl(mbti: MbtiType, score: number, nickname?: string | null, baseUrl?: string): string;
+```
+  - `buildShareUrl`은 기존 그대로 유지(하위 호환). `buildChallengeUrl`은 같은 base 처리 규칙(끝 슬래시·index.html·기존 쿼리)을 따른다.
+  - `ResultCard.shareText` 토큰은 기존 5개 유지. `{quote}` 토큰 추가는 선택(추가 시 `buildShareText`에서 `quotes[0]` 치환 + SPEC 갱신).
+
+#### 12.4.4 `src/engine/index.ts` 추가 export (요약)
+`compareResults`, `FriendComparison`, `ENCYCLOPEDIA`, `getEncyclopediaEntry`, `SAMPLE_SCORE_BY_BAND`, `EncyclopediaEntry`, `parseNickname`, `buildChallengeUrl` + `ResultCard` 확장 필드(타입 자동 반영).
+
+### 12.5 완료 조건 (v0.2)
+
+**#3 (데이터·로직)**
+- [ ] 64개 카드에 `quotes`(3)·`howToDeal`(2)·`escapeTip`(2줄)·`encyclopediaSummary` 채움 — 전부 고유 문구(카드 간·카드 내 중복 0)
+- [ ] `src/data/encyclopedia.ts` 16유형 고유 해설(`overview` ≥200자, `kkondaeStyle` ≥120자, `bandHooks` 64개, `relatedTypes` 본인 제외 2개, 도감 전체 ≥6,000자)
+- [ ] `compareResults` 구현 + `parseNickname`·`buildChallengeUrl` 추가 + `src/engine/index.ts` export
+- [ ] vitest: 기존 61개 통과 유지 + 신규 테스트(확장 필드 검증·문구 중복 0·도감 필드·길이, `compareResults` 결정성·경계(동점/30·10·1)·relation 우선순위·대칭성, `parseNickname` 정제·12자 절단, `buildChallengeUrl` 인코딩·쿼리 병합)
+- [ ] `npm run test`, `npm run typecheck` 통과
+
+**#4 (FE·수익화)**
+- [ ] 친구 대결 모드: `?r=` 진입 배너(`OOO님은 [MBTI 부캐 · N%]! 나도 테스트해서 꼰대력/궁합 비교하기`), `&n=` 닉네임 표시, 테스트 완료 후 '나 vs 친구' 비교 카드 자동 표시
+- [ ] 결과 화면: 꼰대 어록 TOP 3 · 이 꼰대 대처법 2줄 · 꼰대 탈출 처방전 2줄
+- [ ] 닉네임(선택) 입력 + 공유 URL에 `&n=` 반영 (`buildChallengeUrl` 사용)
+- [ ] 16유형 도감 `/encyclopedia`(목록·`?type=` 상세, 4구간 미리보기 → `/?r=` 샘플 결과) + `/about`·`/privacy`·`/terms` + 모든 화면 푸터
+- [ ] 스티커/감정서 저장: 인스타 스토리(9:16, 1080×1920)·카톡(1:1, 1080×1080) PNG 저장
+- [ ] `AdSlot` + 5개 슬롯 배치(인트로·중간 전환·결과/해설 사이·도감 상/하단), env 미설정 시 미노출, 버튼·선택지와 24px 이상 여백, "광고" 라벨
+- [ ] `public/ads.txt`·`robots.txt`·`sitemap.xml`, `index.html` adsense-account 메타 플레이스홀더, `.env.example`
+- [ ] GitHub Pages 딥링크 폴백(`404.html`) + 라우트별 title/description
+- [ ] RTL/단위 테스트: 대결 배너·비교 카드, 도감 라우트, 정적 페이지, `AdSlot`(env 없음 → null / 있음 → ins+push 1회)
+- [ ] `npx tsc --noEmit`, `npm run test`, `npm run build` 통과
+
+### 12.6 이슈 분담 (v0.2)
+
+| 이슈 | 담당(라벨) | 제목 | 핵심 산출물 |
+|---|---|---|---|
+| #3 | 고밤순 (`for:kobamsunssalmeog1`) | `[기획/데이터] 바이럴 콘텐츠 확장(꼰대 어록 TOP3·대처법·탈출 처방전·16유형 도감용 풍부한 해설 텍스트) 및 친구 궁합 비교 로직 추가` | `ResultCard` 확장, `src/data/encyclopedia.ts`, `src/engine/compare.ts`, `share.ts` 확장, 단위 테스트 |
+| #4 | 고밤종 (`for:kobamjong5`) | `[FE/수익화] 바이럴 UI(친구 대결 모드·16유형 도감·인스타용 등급 스티커 카드) 및 애드센스 대응 페이지·AdSlot 구현` | 대결 배너·비교 카드·도감·스티커 카드, `/about`·`/privacy`·`/terms`·푸터, `AdSlot`, `ads.txt`·`robots.txt`·`sitemap.xml`, 딥링크 폴백 |
+
+---
+
+## 13. v2 확장 후보 (v0.2 이후)
 
 - 익명 참여 통계(유형별·구간별 완료 카운트) — Cloudflare 무료 티어 검토
 - 결과 카드 일러스트/테마 확장, OG 이미지 동적 생성
 - 문항 업데이트·계절별 시나리오 추가, 밈/신조어 반영
 - 카카오톡·인스타그램 공유 최적화(공유 썸네일, 이미지 템플릿)
+- AdSense 외 수익화(제휴·스폰서)는 별도 검토(현재 비목표)
