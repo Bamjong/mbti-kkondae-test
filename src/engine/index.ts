@@ -1,5 +1,5 @@
 /**
- * MBTI별 꼰대 테스트 — 데이터·점수 엔진 공개 API (SPEC 섹션 5, #1 ↔ #2 계약).
+ * MBTI별 꼰대 테스트 — 데이터·점수 엔진 공개 API (SPEC 섹션 5, #1 ↔ #2 계약 + v0.2 §12.4 확장).
  * 모두 순수 함수, 동일 입력 → 동일 출력, 런타임 의존성 0.
  */
 
@@ -13,7 +13,9 @@ export {
   getResultByCode,
   DEFAULT_BASE_URL,
 } from './result';
-export { buildShareText, buildShareUrl } from './share';
+export { buildShareText, buildShareUrl, parseNickname, buildChallengeUrl } from './share';
+export { compareResults } from './compare';
+export type { FriendComparison } from './compare';
 
 // #2(FE)가 데이터와 타입을 한 곳에서 import할 수 있게 재노출한다.
 export type { MbtiType, MbtiMeta } from '../data/mbti';
@@ -24,3 +26,5 @@ export type { Question, Choice, QuestionCategory, MbtiLetter } from '../data/que
 export { QUESTIONS, getQuestion } from '../data/questions';
 export type { ResultCard, ResultCardKey } from '../data/results';
 export { RESULT_CARDS, RESULT_CARD_LIST, getResultCard } from '../data/results';
+export type { EncyclopediaEntry } from '../data/encyclopedia';
+export { ENCYCLOPEDIA, getEncyclopediaEntry, SAMPLE_SCORE_BY_BAND } from '../data/encyclopedia';
