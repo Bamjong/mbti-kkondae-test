@@ -1,16 +1,33 @@
 {
   "name": "mbti-kkondae-test",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.5.0",
   "type": "module",
-  "description": "MBTI별 꼰대 테스트 (10문항) — 데이터·점수 엔진(#1) 최소 설정. UI/빌드 스캐폴딩은 #2에서 합류합니다.",
+  "description": "꼰대력 감별소 — MBTI별 꼰대 테스트 (10문항). Cloudflare Pages 배포.",
   "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "html-to-image": "^1.11.13",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
     "typescript": "^5.7.3",
+    "vite": "^6.0.7",
     "vitest": "^3.0.5"
   }
 }

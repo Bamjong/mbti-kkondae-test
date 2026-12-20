@@ -1,0 +1,394 @@
+/* ── 애니메이션·스프링·도장·이펙트 (SPEC §13.2, §13.3) ──────────────── */
+
+/* 즉각 스프링 바운스: 누르는 동안 0.95 → 떼면 overshoot */
+.pressable {
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+  will-change: transform;
+}
+.pressable:active,
+.btn:active,
+button:active {
+  transform: scale(0.95);
+}
+
+@keyframes kk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.anim-rise {
+  animation: kk-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+@keyframes kk-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.pop-in {
+  animation: kk-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* 문항 전환 슬라이드 (앞으로 = 왼쪽에서 새 카드가 오른쪽에서 / 뒤로 = 반대) */
+@keyframes kk-slide-forward {
+  from {
+    opacity: 0;
+    transform: translateX(36px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+@keyframes kk-slide-back {
+  from {
+    opacity: 0;
+    transform: translateX(-36px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+.slide-in-forward {
+  animation: kk-slide-forward 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.slide-in-back {
+  animation: kk-slide-back 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 리액션 토스트 팝 */
+@keyframes kk-toast-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 탭 리플 + 파티클 버스트 */
+.tap-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  overflow: hidden;
+}
+.tap-burst {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.tap-ripple {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffd166;
+  opacity: 0.8;
+  animation: kk-ripple 360ms ease-out forwards;
+}
+@keyframes kk-ripple {
+  from {
+    transform: scale(0.4);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+.tap-particle {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--p-color, #ffd166);
+  opacity: 0.95;
+  animation: kk-particle 440ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+  animation-delay: inherit;
+}
+@keyframes kk-particle {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx, 30px), var(--dy, -30px)) scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* 결과 도장("쾅!") 스탬프 임팩트 */
+@keyframes kk-stamp-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.2) rotate(-18deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-7deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+@keyframes kk-screen-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-5px, 2px);
+  }
+  40% {
+    transform: translate(5px, -2px);
+  }
+  60% {
+    transform: translate(-3px, 1px);
+  }
+  80% {
+    transform: translate(3px, -1px);
+  }
+}
+.result-summary:not(.is-reduced) {
+  animation: kk-screen-shake 300ms ease-in-out 260ms 1;
+}
+@keyframes kk-stamp-ring {
+  from {
+    transform: scale(0.5);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+.stamp-slam:not(.is-reduced) .stamp-slam-bang {
+  animation: kk-pop 300ms 240ms both;
+}
+
+/* 오행 바 성장 */
+@keyframes kk-element-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(var(--ratio, 0));
+  }
+}
+
+/* 오각형 레이더 드로잉 */
+@keyframes kk-radar-draw {
+  from {
+    transform: scale(0.05);
+    opacity: 0.2;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 감정서 낙하 */
+@keyframes kk-drop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-26px) rotate(-2.5deg) scale(0.96);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(4px) rotate(0.6deg) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+.drop-in {
+  animation: kk-drop-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 감별 중 게이지 스캔 */
+@keyframes kk-gauge-scan {
+  0% {
+    transform: scaleX(0.04);
+  }
+  45% {
+    transform: scaleX(0.72);
+  }
+  70% {
+    transform: scaleX(0.35);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes kk-gauge-scan-reduced {
+  from {
+    transform: scaleX(0.04);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* 1위 왕관 낙하 + 반짝임 */
+@keyframes kk-crown-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-36px) rotate(-18deg) scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(4px) rotate(6deg) scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+@keyframes kk-crown-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(255, 209, 102, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(255, 209, 102, 0.5);
+  }
+}
+@keyframes kk-baby-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* 순위 숫자 팝 */
+@keyframes kk-rank-pop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 컨페티 */
+@keyframes kk-confetti-fly {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--cx, 0px), var(--cy, -90px)) rotate(var(--cr, 220deg));
+    opacity: 0;
+  }
+}
+
+/* 스켈레톤 시머 */
+@keyframes kk-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* 시작 버튼 은은한 펄스 */
+@keyframes kk-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 8px 24px rgba(255, 90, 95, 0.35);
+  }
+  50% {
+    transform: scale(1.025);
+    box-shadow: 0 10px 34px rgba(255, 90, 95, 0.55);
+  }
+}
+
+@keyframes kk-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-1deg);
+  }
+}
+
+@keyframes kk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 결과 진입: 스티커 카드 첫 팝 */
+@keyframes kk-sticker-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92) rotate(-1.5deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.02) rotate(0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+/* prefers-reduced-motion: 큰 모션·파티클·카운트업·컨페티 최소화 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
