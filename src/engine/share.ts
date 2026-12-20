@@ -8,14 +8,14 @@ import { isMbtiType } from '../data/mbti';
 import type { MbtiType } from '../data/mbti';
 import type { TestResult } from './result';
 
-/** GitHub Pages 프로젝트 사이트 기본 주소 (SPEC 3.4). */
-export const DEFAULT_BASE_URL = 'https://bamjong.github.io/mbti-kkondae-test/';
+/** 운영 사이트 기본 주소 (SPEC 3.4 / §15.1). */
+export const DEFAULT_BASE_URL = 'https://kkondae.ustrust.stream/';
 
 /**
  * 결과 코드를 공유 URL의 `?r=` 쿼리로 붙인다.
- * - 기본 baseUrl은 GitHub Pages 주소.
+ * - 기본 baseUrl은 운영 사이트 주소(https://kkondae.ustrust.stream/).
  * - 끝 슬래시 유무, index.html, 기존 쿼리 유무를 모두 처리한다.
- *   buildShareUrl('ISTJ-72')                       → https://bamjong.github.io/mbti-kkondae-test/?r=ISTJ-72
+ *   buildShareUrl('ISTJ-72')                       → https://kkondae.ustrust.stream/?r=ISTJ-72
  *   buildShareUrl('ISTJ-72', 'https://a.test/x/')  → https://a.test/x/?r=ISTJ-72
  *   buildShareUrl('ISTJ-72', 'https://a.test/x')   → https://a.test/x/?r=ISTJ-72
  *   buildShareUrl('ISTJ-72', 'https://a.test/x/index.html') → https://a.test/x/index.html?r=ISTJ-72
