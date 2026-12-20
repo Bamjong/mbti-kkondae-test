@@ -4,6 +4,8 @@
  */
 
 import { BAND_MAP } from '../data/bands';
+import { isMbtiType } from '../data/mbti';
+import type { MbtiType } from '../data/mbti';
 import type { TestResult } from './result';
 
 /** GitHub Pages 프로젝트 사이트 기본 주소 (SPEC 3.4). */
@@ -33,6 +35,51 @@ export function buildShareUrl(resultCode: string, baseUrl: string = DEFAULT_BASE
   const base = beforeHash.replace(/\/+$/, '');
   const separator = base.endsWith('.html') ? '?' : '/?';
   return `${base}${separator}r=${encodedCode}`;
+}
+
+/**
+ * 닉네임 다듬기 (SPEC §12.4.3).
+ * - trim, 연속 공백 1칸, 제어문자 제거, 최대 12자(코드포인트 기준).
+ * - 다듬고 나서 빈 값이면 null.
+ */
+export function parseNickname(raw: string | null | undefined): string | null {
+  if (typeof raw !== 'string') {
+    return null;
+  }
+  const cleaned = raw
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200D\u2060\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned.length === 0) {
+    return null;
+  }
+  const truncated = Array.from(cleaned).slice(0, 12).join('').trim();
+  return truncated.length > 0 ? truncated : null;
+}
+
+/**
+ * 도전 URL: baseUrl + "?r={code}" (+ 닉네임이 있으면 "&n={encodeURIComponent(닉네임)}").
+ * - base 처리 규칙(끝 슬래시·index.html·기존 쿼리 병합)은 buildShareUrl과 동일하다.
+ * - mbti가 16유형이 아니거나 score가 0~100 정수가 아니면 RangeError.
+ */
+export function buildChallengeUrl(
+  mbti: MbtiType,
+  score: number,
+  nickname?: string | null,
+  baseUrl?: string,
+): string {
+  if (!isMbtiType(mbti)) {
+    throw new RangeError(`Unknown MBTI type: ${String(mbti)}`);
+  }
+  if (!Number.isInteger(score) || score < 0 || score > 100) {
+    throw new RangeError(`Score must be an integer between 0 and 100: ${String(score)}`);
+  }
+  const url = buildShareUrl(`${mbti}-${score}`, baseUrl ?? DEFAULT_BASE_URL);
+  const parsed = parseNickname(nickname);
+  if (parsed === null) {
+    return url;
+  }
+  return `${url}&n=${encodeURIComponent(parsed)}`;
 }
 
 /**
