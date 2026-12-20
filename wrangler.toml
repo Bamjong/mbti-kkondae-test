@@ -1,0 +1,9 @@
+# Cloudflare Pages + D1 랭킹 집계 바인딩 (SPEC §16.5)
+# database_id는 Cloudflare 대시보드에서 kkondae-ranking D1 DB 발급 후 입력한다(§16.11).
+
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kkondae-ranking"
+database_id = "<운영자가 발급 후 입력>"
