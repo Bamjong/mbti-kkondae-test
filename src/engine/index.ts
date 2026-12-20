@@ -65,3 +65,59 @@ export type { ResultCard, ResultCardKey } from '../data/results';
 export { RESULT_CARDS, RESULT_CARD_LIST, getResultCard } from '../data/results';
 export type { EncyclopediaEntry } from '../data/encyclopedia';
 export { ENCYCLOPEDIA, getEncyclopediaEntry, SAMPLE_SCORE_BY_BAND } from '../data/encyclopedia';
+
+// v0.5 사주 × 꼰대 팔자 풀이 (#9) — SPEC §16.8 (3)
+export type {
+  SajuElement,
+  SajuCalendar,
+  SajuRelation,
+  SajuInput,
+  SajuPillar,
+  SajuChart,
+  SajuFateInput,
+  SajuFateResult,
+  LunarDate,
+  SolarDate,
+  SolarTermName,
+} from './saju';
+export {
+  calculateSaju,
+  getCalendarYearGanji,
+  buildPillar,
+  SAJU_ELEMENT_ORDER,
+  buildSajuFate,
+  buildSajuShareText,
+  buildSajuShareUrl,
+  getSajuRelation,
+  SAJU_DEFAULT_BASE_URL,
+  solarToLunar,
+  lunarToSolar,
+  getSolarTermDate,
+  getSolarTermDates,
+  findSolarTermIndex,
+  getLunarLeapMonth,
+  getLunarMonthDays,
+  SOLAR_TERM_NAMES,
+  SAJU_MIN_YEAR,
+  SAJU_MAX_YEAR,
+} from './saju';
+export type {
+  SajuElementMeta,
+  SajuCautionText,
+  SajuLuckyByElement,
+} from '../data/saju';
+export {
+  SAJU_ELEMENT_META,
+  ELEMENT_PHRASE,
+  MBTI_KKONDAE_ADJ,
+  BAND_SAJU_ROLE,
+  ELEMENT_DESC,
+  LACKING_NOTE,
+  BAND_SAJU_DESC,
+  SAJU_CAUTION_TEXT,
+  SAJU_CAUTION_BAND_LINE,
+  SAJU_LUCKY_BY_ELEMENT,
+  SAJU_TALK_TIP_BY_BAND,
+  SAJU_PRODUCES,
+  SAJU_OVERCOMES,
+} from '../data/saju';
