@@ -77,7 +77,7 @@ describe('encodeResultCode / decodeResultCode (SPEC 3.4)', () => {
       'ENFP-50-1',
       'ENFP:50',
       'ENFP 50',
-      'https://bamjong.github.io/mbti-kkondae-test/?r=ISTJ-72',
+      'https://kkondae.ustrust.stream/?r=ISTJ-72',
     ];
     for (const code of invalidCodes) {
       expect(decodeResultCode(code), JSON.stringify(code)).toBeNull();
@@ -98,11 +98,11 @@ describe('encodeResultCode / decodeResultCode (SPEC 3.4)', () => {
 });
 
 describe('buildShareUrl', () => {
-  it('기본 주소는 GitHub Pages 프로젝트 사이트 + "?r=" + 코드다', () => {
-    expect(DEFAULT_BASE_URL).toBe('https://bamjong.github.io/mbti-kkondae-test/');
-    expect(buildShareUrl('ISTJ-72')).toBe('https://bamjong.github.io/mbti-kkondae-test/?r=ISTJ-72');
+  it('기본 주소는 운영 사이트 + "?r=" + 코드다', () => {
+    expect(DEFAULT_BASE_URL).toBe('https://kkondae.ustrust.stream/');
+    expect(buildShareUrl('ISTJ-72')).toBe('https://kkondae.ustrust.stream/?r=ISTJ-72');
     expect(buildShareUrl('ENFP-0', DEFAULT_BASE_URL)).toBe(
-      'https://bamjong.github.io/mbti-kkondae-test/?r=ENFP-0',
+      'https://kkondae.ustrust.stream/?r=ENFP-0',
     );
   });
 
@@ -128,7 +128,7 @@ describe('getTestResult (SPEC 섹션 5)', () => {
     expect(result.band).toBe('escape');
     expect(result.card).toBe(RESULT_CARDS['ISTJ:escape']);
     expect(result.resultCode).toBe('ISTJ-0');
-    expect(result.shareUrl).toBe('https://bamjong.github.io/mbti-kkondae-test/?r=ISTJ-0');
+    expect(result.shareUrl).toBe('https://kkondae.ustrust.stream/?r=ISTJ-0');
     expect(result.shareText).toContain('0');
     expect(result.shareText).toContain('ISTJ');
     expect(result.shareText).toContain('MZ탈출형');
