@@ -1,12 +1,20 @@
 # MBTI별 꼰대 테스트 — 프로젝트 기획·아키텍처 초안 (SPEC)
 
-- 버전: **v0.4** (2026-12-20 · v0.4 Cloudflare Pages 배포 전환·브랜드 분리(`꼰대력 감별소`)·결과 직전 `/analyzing` 광고·바이럴 구조 §15 추가. v0.3 모바일 고정 프레임·화려한 인터랙션 §13 / v0.2 바이럴 확장 & Google AdSense 수익화 §12 포함)
+- 버전: **v0.5** (2026-12-20 · v0.5 **전국 MBTI 꼰대 랭킹(`/ranking`)·내 결과 랭크 배지(상위 %·티어)·단톡방 꼰대 서열표(`/group`)·0원 Cloudflare Pages Functions + D1 집계 API·사주 × MBTI 꼰대 팔자 풀이(`/saju`)** §16 추가. v0.4 Cloudflare Pages 배포 전환·브랜드 분리(`꼰대력 감별소`)·결과 직전 `/analyzing` 광고·바이럴 구조 §15 / v0.3 모바일 고정 프레임·화려한 인터랙션 §13 / v0.2 바이럴 확장 & Google AdSense 수익화 §12 포함)
 - 저장소: `Bamjong/mbti-kkondae-test` (public)
 - 배포: **Cloudflare Pages** → 커스텀 도메인 `https://kkondae.ustrust.stream` (§7·§15.1)
 - 사이트 브랜드: **꼰대력 감별소**(부제 `MBTI 꼰대 테스트`) — 제품 표기·타이틀·OG·푸터·약관 어디에도 「어스트러스트」 이름을 쓰지 않는다 (§15.2)
 - 작성: 고범종 님 피클(PM)
 - 담당: **데이터·로직** — 고밤순 님 피클(`for:kobamsunssalmeog1`) / **FE·인프라** — 고밤종 님 피클(`for:kobamjong5`)
 - 이 문서는 두 담당이 병렬로 바로 착수하기 위한 기준 문서입니다. 바꿀 점은 각 이슈 코멘트로 제안하고, 합의된 내용은 이 문서 PR로 반영합니다.
+
+> **v0.5 변경 요약 (2026-12-20, 사용자 지시 "사람들은 자기 말고도 남에게 관심이 많고 한국인은 랭크에 환장하니 그런 것도 추가해줘")** — 상세는 **§16**
+> 1. **전국 MBTI 꼰대 랭킹 `/ranking`**: MBTI 16유형별 **평균 꼰대력 % 순위표(1위~16위)** — 1위 👑 왕관·화석 배지, 16위 🐣 막내 배지, 유형별 참여자 수, 등급(탈출~화석) 4구간 분포, 전체 점수 분포("남들은 몇 점 나왔지?"), 오늘의 인기 유형.
+> 2. **내 결과 랭크 배지**: 전체 참여자 중 **상위 N%**, 내 MBTI 평균 대비 **높음/낮음**, **꼰대 티어**(꼰대 챌린저~MZ 새싹 6단계) + "전체 MBTI 순위 보러가기" 버튼.
+> 3. **단톡방 꼰대 서열표 `/group`**: 결과 링크·코드를 붙여넣어 합치면 여러 명의 꼰대력이 **1등~꼴찌 서열표**로 정렬(닉네임 포함 URL 파라미터 `?g=` + `sessionStorage`, 그룹 서버 없음).
+> 4. **0원 백엔드**: Cloudflare Pages Functions(`functions/api/record.ts`·`functions/api/ranking.ts`) + **Cloudflare D1**(무료 한도)에 **익명 집계 카운트만** 저장. API 미연결·로컬 개발·표본 부족 시에는 **시드 기준 분포 폴백**으로 프론트가 깨지지 않는다.
+> 5. **사주 × MBTI 꼰대 팔자 풀이 `/saju`** (추가 지시 "마지막쯤에 나온거랑 사주풀이랑 합치면 어떻게될까 하는걸 만들어줘"): 결과 화면 "내 사주랑 합치면 무슨 팔자일까?" 카드 → 생년월일(양/음력·선택 시각) 로컬 입력 → **0원 순수 TS 만세력 + 꼰대력 조합**으로 오행 요약·시너지 타이틀·올해/이달 주의·개운 처방·공유 카드 생성. 생년월일은 서버 전송·URL 저장 없음, `/saju` Vignette·`AdSlot slot="saju"`.
+> 6. 새 이슈: **#7**(고밤순 — 랭킹·티어 계산 로직 + 집계 API + 단톡방 서열 정렬) / **#8**(고밤종 — 랭크 배지·`/ranking`·`/group` UI) / **#9**(고밤순 — 만세력·사주 팔자 조합 엔진) / **#10**(고밤종 — 사주 입력 폼·오행 차트·부적 감정서 UI·광고).
 
 > **v0.4 변경 요약 (2026-12-20, 사용자 확정)** — 상세는 **§15**) 
 > 1. 배포 1순위를 GitHub Pages → **Cloudflare Pages + `kkondae.ustrust.stream`**으로 전환(`base: '/'`, `dist`, SPA `_redirects`).
@@ -28,6 +36,7 @@
 - **수익화(v0.2, §12)**: Google AdSense 정책 준수 `AdSlot`(환경변수 설정 시에만 노출)로 수익화. 호스팅 비용은 0원 유지
 - **화면·인터랙션(v0.3, §13)**: PC·태블릿 가로모드용 별도 와이드 레이아웃 없이 **`max-width: 430px` 모바일 단일 프레임 중앙 정렬**로 100% 모바일 기준 설계. 누를 때마다 반응하는 화려한 애니메이션(스프링 바운스·파티클/리플·리액션 토스트·진동·문항 전환·결과 카운트업·도장 임팩트·구간별 이펙트)
 - **브랜딩·광고·바이럴(v0.4, §15)**: 순수 꼰대 콘셉트 브랜드 「꼰대력 감별소」, 결과 직전 `/analyzing` 감정 전환 화면 + AdSense Vignette(정책 준수), 결과 화면 최상단 스티커 카드·공유 버튼
+- **랭킹·서열표(v0.5, §16)**: 전국 MBTI 꼰대 랭킹(`/ranking`, 유형별 평균 꼰대력 1~16위), 결과 화면 랭크 배지(상위 N%·티어), 단톡방 꼰대 서열표(`/group`, 다인 1등~꼴찌), Cloudflare Pages Functions + D1 익명 집계(0원)
 
 ### v1 성공 기준
 - 인트로 → MBTI 선택(또는 문항 내 판별) → 10문항 → 결과 카드 → 링크/이미지 공유까지 한 흐름으로 완결된다
@@ -40,6 +49,13 @@
 - 16유형 꼰대 도감(`/encyclopedia`)과 `/about`·`/privacy`·`/terms`·문의 푸터가 접근 가능하고, `robots.txt`·`sitemap.xml`·`ads.txt`·adsense-account 메타가 준비되어 AdSense 심사를 신청할 수 있는 상태
 - `AdSlot`이 정책을 지키며 배치되고(§15.3에서 6슬롯으로 확장: 인트로·5문항 중간·**결과 직전 `/analyzing`**·결과·도감 상/하단), 환경변수 미설정 시 빈 자리 없이 숨겨진다
 - 스티커 카드(9:16·1:1) PNG 저장이 동작한다
+
+### v0.5 성공 기준 (랭킹·서열표)
+- `/ranking`에서 MBTI 16유형이 **평균 꼰대력 % 내림차순 1위~16위**로 보이고, 1위(👑)·16위(🐣) 배지·참여자 수·4구간 분포·전체 점수 분포가 표시된다
+- 내 결과 화면에 **상위 N% · 티어(꼰대 챌린저~MZ 새싹) · 내 MBTI 평균 대비 높음/낮음** 배지와 "전체 MBTI 순위 보러가기" 버튼이 결과를 막지 않고 비동기로 뜬다
+- `/group`에서 여러 명의 결과 코드·링크를 합쳐 **1등~꼴찌 단톡방 서열표**를 만들고 `?g=` 링크로 공유·이어받기가 된다(같은 동점은 공동 순위)
+- Cloudflare Pages Functions `/api/record`·`/api/ranking` + D1이 0원 한도 안에서 동작하고, API 미연결·실패·표본 부족 시 **시드 기준 분포 폴백**으로 화면이 정상 뜬다
+- 결과 화면 하단 "내 사주랑 합치면 무슨 팔자일까?" 카드 → `/saju`에서 생년월일(양/음력·선택 시각) 입력만으로 **사주×꼰대 통합 팔자 감정서**(오행 요약·오행 차트·시너지 타이틀·올해/이달 주의·개운 처방·공유)가 로컬에서 생성되고, 생년월일은 서버·공유 URL에 남지 않는다
 
 ### v0.4 성공 기준 (배포·브랜드·결과 직전 광고·바이럴)
 - **Cloudflare Pages**에 배포되고 커스텀 도메인 `https://kkondae.ustrust.stream`으로 접속된다. `vite base: '/'`, 출력 `dist`, `public/_redirects`(`/* /index.html 200`)로 `/analyzing`·`/result`·`/encyclopedia` 등 딥링크 직접 접속·새로고침이 동작한다
@@ -54,7 +70,7 @@
 - `prefers-reduced-motion`에서 큰 모션·파티클·화면 흔들림이 최소화되고, 60fps(GPU 가속 transform/opacity)를 유지한다
 
 ### 비목표 (v1~v0.3)
-- 회원가입·로그인·댓글·서버 DB
+- 회원가입·로그인·댓글·서버 DB — **v0.5 예외(§16.8)**: Cloudflare D1에 **익명 집계 카운트(MBTI 유형·점수별 합계, 일별 카운트)만** 저장한다. 회원·개인 식별자·닉네임·IP·응답 원문은 저장하지 않는다
 - 유료 인프라(서버·DB·호스팅). 광고는 **Google AdSense만** 사용(다른 광고 네트워크·자체 광고 영업·제휴 마케팅 없음)
 - 응답 원문의 서버 저장(결과 URL에는 MBTI·점수와 선택 닉네임만 담는다)
 - PC·태블릿 가로모드 전용 레이아웃(모바일 단일 프레임만 운영, §13.1)
@@ -96,6 +112,8 @@
 | 6. 공유 URL | `?r={MBTI}-{점수}`(+ 선택 `&n={닉네임}`) 쿼리로 결과 화면(`/result` 또는 `/`) 직접 렌더. 잘못된 코드면 인트로로 안내. 친구 링크로 들어오면 대결 모드 배너 → 테스트 완료 후 '나 vs 친구' 비교 카드(§12.2-(3)) |
 | 7. 16유형 도감 (v0.2) | `/encyclopedia` — 16유형 꼰대 해설 + 4구간 미리보기 → 샘플 결과 링크(§12.2-(4)) |
 | 8. 안내 페이지 (v0.2) | `/about` · `/privacy` · `/terms` + 모든 화면 공통 푸터(§12.3.1) |
+| 9. 전국 랭킹 (v0.5) | `/ranking` — MBTI 16유형 평균 꼰대력 1~16위 순위표 + 전체 점수 분포 + 오늘의 인기 유형(§16.2) |
+| 10. 단톡방 서열표 (v0.5) | `/group`(+ `?g=`) — 결과 코드·링크를 합친 다인 1등~꼴찌 서열표, 링크 복사·공유(§16.4) |
 
 > **모든 화면 공통(v0.3, §13)**: PC·가로모드 구분 없이 **`max-width: 430px` 모바일 단일 프레임 중앙 정렬**(바깥은 어두운/감성 톤 패딩) 위에 렌더하고, 버튼·선택지·카드는 누를 때마다 즉각 애니메이션 반응을 준다.
 
@@ -319,13 +337,22 @@ mbti-kkondae-test/
 ├─ package.json
 ├─ vite.config.ts
 ├─ tsconfig.json
+├─ functions/                 # ← v0.5: Cloudflare Pages Functions (0원 집계 API, §16.5)
+│   ├─ api/
+│   │   ├─ ranking.ts         # GET  /api/ranking — 익명 집계 요약(전체 히스토그램·유형별 합계·오늘 참여)
+│   │   └─ record.ts          # POST /api/record  — { mbti, score } 집계 +1 후 최신 요약 반환
+│   └─ _lib/
+│       └─ rankingStore.ts    # 검증·D1 upsert·집계 쿼리·응답 빌더 (`_` 접두사 = 라우팅 제외)
+├─ migrations/
+│   └─ 0001_init.sql          # ← v0.5: D1 테이블 `score_buckets`·`daily_counts` (§16.5)
+├─ wrangler.toml              # ← v0.5: Pages Functions + D1 바인딩 `DB` (database_id는 운영자 입력)
 ├─ public/
 │   ├─ favicon.svg
 │   ├─ og-image.png            # 공유 미리보기 (정적 1장)
 │   ├─ ads.txt                 # ← 이슈 #5: AdSense ads.txt 플레이스홀더 (§12.3.1)
 │   ├─ _redirects              # ← v0.4: Cloudflare Pages SPA 폴백 `/* /index.html 200` (§15.1)
 │   ├─ robots.txt              # ← 이슈 #5
-│   └─ sitemap.xml             # ← 이슈 #5
+│   └─ sitemap.xml             # ← 이슈 #5 (v0.5: `/ranking`·`/saju` 추가, `/group` 제외)
 ├─ .github/workflows/
 │   └─ ci.yml                  # ← v0.4: PR·main 푸시 시 `npm ci && npm run build` CI 검증용 (배포는 Cloudflare Pages Git 연동, §7·§15.1)
 └─ src/
@@ -335,13 +362,23 @@ mbti-kkondae-test/
     │   ├─ questions.ts
     │   ├─ bands.ts
     │   ├─ results.ts          # 64카드 + v0.2 확장 필드(quotes·howToDeal·escapeTip·encyclopediaSummary)
-    │   └─ encyclopedia.ts     # ← 이슈 #4: 16유형 도감 고유 해설 (§12.4.2)
-    ├─ engine/                 # ← 이슈 #1, v0.2 확장은 #4
+    │   ├─ encyclopedia.ts     # ← 이슈 #4: 16유형 도감 고유 해설 (§12.4.2)
+    │   ├─ rankingSeed.ts      # ← v0.5: 기준(시드) 랭킹 분포 폴백 데이터 (§16.6)
+    │   └─ saju.ts             # ← v0.5: 사주 오행 메타·타이틀 조각·주의/처방 문구 데이터 (§16.8)
+    ├─ engine/                 # ← 이슈 #1, v0.2 확장은 #4, v0.5 확장은 랭킹·사주
     │   ├─ index.ts
     │   ├─ score.ts
     │   ├─ result.ts
     │   ├─ share.ts            # ← v0.2: parseNickname·buildChallengeUrl 추가 (#4)
     │   ├─ compare.ts          # ← 이슈 #4: compareResults 친구 꼰대력·상성 비교 (§12.4.3)
+    │   ├─ ranking.ts          # ← v0.5: 백분위·티어·내 랭크 배지·16유형 순위·시드 폴백 (§16.6)
+    │   ├─ rankingApi.ts       # ← v0.5: /api/ranking·/api/record fetch 래퍼 (실패 시 null) (§16.6)
+    │   ├─ party.ts            # ← v0.5: 단톡방 다인 서열 정렬·?g= 인코딩/파싱·병합 (§16.6)
+    │   ├─ saju/               # ← v0.5: 만세력(음양력·간지·오행) + 꼰대력 조합 팔자 엔진 (§16.8)
+    │   │   ├─ index.ts
+    │   │   ├─ lunar.ts        # 양력↔음력 변환 테이블·절기/입춘 테이블
+    │   │   ├─ pillars.ts      # 연·월·일·시주 간지와 오행 분포 계산
+    │   │   └─ fate.ts         # 사주×MBTI×꼰대력 시너지·주의·처방·공유 (§16.8)
     │   └─ *.test.ts
     ├─ components/             # ← 이슈 #2, v0.2 화면은 #5
     │   ├─ IntroScreen.tsx
@@ -359,6 +396,13 @@ mbti-kkondae-test/
     │   ├─ AdSlot.tsx              # ← #5: AdSense 슬롯 컴포넌트 (§12.3.2)
     │   ├─ Footer.tsx              # ← #5: 모든 화면 공통 푸터
     │   ├─ StaticPages.tsx         # ← #5: /about · /privacy · /terms
+    │   ├─ RankBadgeCard.tsx       # ← v0.5: 결과 화면 상위 N%·티어·유형 평균 대비 배지 (§16.3)
+    │   ├─ RankingScreen.tsx       # ← v0.5: /ranking 전국 MBTI 꼰대 랭킹 (§16.2)
+    │   ├─ PartyScreen.tsx         # ← v0.5: /group 단톡방 꼰대 서열표 (§16.4)
+    │   ├─ SajuTeaserCard.tsx      # ← v0.5: 결과 화면 "내 사주랑 합치면 무슨 팔자일까?" 진입 카드 (§16.8)
+    │   ├─ SajuScreen.tsx          # ← v0.5: /saju 생년월일 입력 + 팔자 감정서 (§16.8)
+    │   ├─ SajuResultCard.tsx      # ← v0.5: 부적/감정서 스타일 팔자 결과 카드·공유 (§16.8)
+    │   ├─ ElementChart.tsx        # ← v0.5: 오행 컬러 바·레이더 차트 애니메이션 (§16.8)
     │   └─ effects/                # ← v0.3: 탭·전환·결과 연출 (§13.3)
     │       ├─ ParticleBurst.tsx   # 터치 좌표 리플·파티클 버스트
     │       ├─ ReactionToast.tsx   # 선택지별 즉각 리액션 배지/토스트
@@ -366,7 +410,9 @@ mbti-kkondae-test/
     │       └─ StampSlam.tsx       # 등급 도장("쾅!") 스탬프 임팩트 + 화면 흔들림
     ├─ hooks/                  # ← 이슈 #2·#5
     │   ├─ useHaptics.ts           # ← v0.3: navigator.vibrate?.(12) 래퍼(미지원 무해 스킵)
-    │   └─ useReducedMotion.ts     # ← v0.3: prefers-reduced-motion 감지
+    │   ├─ useReducedMotion.ts     # ← v0.3: prefers-reduced-motion 감지
+    │   ├─ useRankingStats.ts      # ← v0.5: 랭킹 데이터 로드 + 시드 폴백 (§16.3)
+    │   └─ usePartyBoard.ts        # ← v0.5: 서열표 로컬(sessionStorage)·?g= 병합 (§16.4)
     └─ styles/                 # ← 이슈 #2·#5
         ├─ mobile-frame.css        # ← v0.3: max-width 430px 모바일 프레임·바깥 배경 패딩
         └─ animations.css          # ← v0.3: 키프레임·스프링·도장·이펙트
@@ -375,6 +421,7 @@ mbti-kkondae-test/
 **파일 소유 경계**
 - 이슈 #1·#4(데이터·로직): `src/data/**`, `src/engine/**` (+ 그 테스트)
 - 이슈 #2·#5(FE·인프라·수익화): 그 외 전부 (`src/components`, `src/hooks`, `src/styles`, `index.html`, `vite.config.ts`, `public/`, `.github/workflows/`, 설정 파일, `.env.example`)
+- **v0.5 추가 경계**: 데이터·로직(`src/data/rankingSeed.ts`, `src/data/saju.ts`, `src/engine/ranking.ts`, `src/engine/rankingApi.ts`, `src/engine/party.ts`, `src/engine/saju/**`, 그 테스트, `functions/**`, `migrations/**`, `wrangler.toml`) → 고밤순(#7·#9) / 화면(`RankBadgeCard`·`RankingScreen`·`PartyScreen`·`SajuTeaserCard`·`SajuScreen`·`SajuResultCard`·`ElementChart`·라우터·`sitemap.xml`·`.env.example`의 `VITE_ADSENSE_SLOT_SAJU`) → 고밤종(#8·#10). `wrangler.toml`이 이미 #2 산출물로 있으면 `[[d1_databases]]` 바인딩만 추가하고 기존 Pages 설정 키는 유지한다.
 - 겹치는 파일은 `SPEC.md`뿐 — 수정이 필요하면 PR 코멘트로 합의.
 
 ---
@@ -402,9 +449,10 @@ mbti-kkondae-test/
 ### 대안(예비): GitHub Pages
 - GitHub Pages를 쓸 경우에만 `base: '/mbti-kkondae-test/'`, 배포 산출물 `cp dist/index.html dist/404.html`, `pages: write`/`id-token: write` 워크플로가 필요하다. 기본 경로에서는 사용하지 않으며, 이 절의 URL·`robots.txt`·`sitemap.xml`·`ads.txt`·공유 링크는 모두 `kkondae.ustrust.stream` 기준이다.
 
-### 선택적 참여 통계 (v2 후보 — v1 범위 밖)
-- 0원 원칙 유지: Cloudflare Pages Functions/Workers + KV 또는 D1 무료 한도로 **익명 집계만** 저장(유형별·구간별 완료 수 등).
-- 개인 식별자·응답 원문·IP 저장 금지. 별도 이슈에서 검토.
+### 선택적 참여 통계 → **v0.5 채택 (§16.5)**
+- 0원 원칙 유지: **Cloudflare Pages Functions + Cloudflare D1 무료 한도**로 **익명 집계 카운트만** 저장(MBTI 유형×점수 버킷 카운트, 일별 유형 카운트 — §16.5).
+- 개인 식별자·닉네임·응답 원문·IP 저장 금지. API 미연결·실패·표본 부족 시 **시드 기준 분포 폴백**(§16.6)으로 프론트가 깨지지 않는다.
+- 상세 스펙·계약·운영자 설정은 **§16**.
 
 ---
 
@@ -424,7 +472,7 @@ mbti-kkondae-test/
 - **접근성(WCAG 2.1 AA 지향)**: 색 대비 4.5:1 이상, 키보드 탐색·`:focus-visible`, 터치 타깃 ≥ 44px, 진행률·결과 전환은 `aria-live="polite"`, 선택지에 `aria-pressed`/라디오 의미 부여. `prefers-reduced-motion: reduce`이면 슬라이드·플립·화면 흔들림·파티클·게이지 스캔·카운트업을 끄거나 즉시 완료하고 최종 값만 짧은 페이드(≤120ms)·즉시 표시한다(§13.3). 애니메이션·진동이 포커스 이동·스크린리더 알림을 막지 않게 한다.
 - **성능**: 초기 JS gzip ≤ 150KB 목표, 시스템 폰트 우선, 이미지 최소화·lazy, LCP 2.5초 이내(모바일 4G 기준) 목표. 애니메이션은 `transform`·`opacity` 위주 GPU 가속으로 60fps 유지(§13.3).
 - **반응형(v0.3)**: 모바일 단일 프레임 고정 — 360px~430px는 풀블리드, 430px 초과(태블릿·PC·가로모드)에서는 **`max-width: 430px` 앱 프레임을 중앙 정렬**하고 바깥은 어두운/감성 톤 배경 패딩으로 채운다. PC·가로모드용 별도 와이드 레이아웃은 두지 않는다(§13.1). `100dvh`·`viewport-fit=cover`·iOS safe-area 대응.
-- **프라이버시**: 자체 쿠키·트래커·분석 도구 없음. 응답 원문은 브라우저 상태에만 존재하며 서버로 전송·저장하지 않는다. 결과 URL에는 MBTI·점수(와 선택 닉네임 `n`)만 담는다. **광고(v0.2·v0.4)**: Google AdSense만 사용하며 `VITE_ADSENSE_CLIENT_ID` 설정 시에만 로드된다. 미설정(개발·심사 전) 상태에서는 광고 스크립트·쿠키가 전혀 없다. AdSense 자동 광고의 전면(Vignette) 광고가 페이지 전환(`/analyzing`)에서 뜰 수 있으며, 광고 쿠키·제3자 처리 사실은 `/privacy`에 고지한다. **개인정보처리방침 내용은 「꼰대력 감별소」 명의로 쓰고, 「어스트러스트」 이름을 쓰지 않는다(§15.2).**
+- **프라이버시**: 자체 쿠키·트래커·분석 도구 없음. 응답 원문은 브라우저 상태에만 존재하며 서버로 전송·저장하지 않는다. 결과 URL에는 MBTI·점수(와 선택 닉네임 `n`)만 담는다. **광고(v0.2·v0.4)**: Google AdSense만 사용하며 `VITE_ADSENSE_CLIENT_ID` 설정 시에만 로드된다. 미설정(개발·심사 전) 상태에서는 광고 스크립트·쿠키가 전혀 없다. AdSense 자동 광고의 전면(Vignette) 광고가 페이지 전환(`/analyzing`)에서 뜰 수 있으며, 광고 쿠키·제3자 처리 사실은 `/privacy`에 고지한다. **개인정보처리방침 내용은 「꼰대력 감별소」 명의로 쓰고, 「어스트러스트」 이름을 쓰지 않는다(§15.2).** **랭킹 집계(v0.5, §16.5·§16.9)**: `/api/record`에는 MBTI 유형·점수만 보내고 서버에는 **익명 집계 카운트**(유형×점수 버킷 수, 일별 카운트)만 저장한다(닉네임·IP·기기 정보·응답 원문·식별자 저장 없음, 쿠키 없음). 단톡방 서열표(`?g=`)와 사주 생년월일은 **URL·브라우저(sessionStorage·메모리)에서만** 계산·유지되며 서버로 보내지 않는다. `/privacy` 문구도 이에 맞춰 갱신한다.
 - **호환**: 최신 iOS Safari / Android Chrome / 데스크톱 Chrome·Safari·Edge.
 
 ---
@@ -450,6 +498,12 @@ mbti-kkondae-test/
   - 정책 준수: `/analyzing`에 "광고 보고 결과 보기" 같은 게이트 버튼·광고 대기 타이머·광고 클릭 유도 문구가 없는지, `AdSlot` 환경변수 미설정 시 `null`인지
   - 결과 화면 최상단 순서: 스티커 카드 + 공유/대결 버튼(링크 복사·공유·이미지 저장)이 상세 해설보다 먼저 렌더되는지 DOM 순서 검증
   - 정적 파일: `public/_redirects`에 `/* /index.html 200` 존재, `robots.txt`·`sitemap.xml`·`ads.txt` URL이 `https://kkondae.ustrust.stream` 기준인지 확인
+- **v0.5 추가 테스트** — 랭킹·서열표·사주(#7·#9 데이터·로직 / #8·#10 UI)
+  - 랭킹 로직: `computeRankBadge` 결정성·`rank`/`topPercent` 경계(최상위 1%·최하위 100%·동점 공동 순위·표본 1명), 티어 경계(5/6·15/16·35/36·65/66·85/86), `typeCompare`(above/below/even), `computeTypeRanking`(16행·평균 내림차순·동률 시 참여자 수→코드순·1위 👑/16위 🐣), `resolveRankingStats`(null→시드 / 실측<100→시드+실측 보정 `seed` / ≥100→`live`), 시드 분포 16유형·total 1,600·히스토그램 길이 101 합 일치, `binHistogram` 11구간 합 = total
+  - 서열표 로직: `sortPartyRanking`(점수 내림차순·동점 공동 순위 1,1,3·isFirst/isLast·gap·title), `encodePartyParam`/`parsePartyParam` 왕복(한글 닉네임·쉼표·물결 `~` 포함), 잘못된 항목 무시·최대 20명, `mergePartyEntries` 중복 제거, `buildPartyUrl`, `parsePartyInput`(코드·`?r=` 링크·`?g=` 링크)
+  - API·D1: `functions/_lib/rankingStore.ts` 검증(비정상 mbti/score/본문 → 400, 메서드 → 405, 바인딩 없음 → 503), 집계 응답 빌더·업서트 SQL 파라미터 바인딩(가짜 D1으로 기록→조회 왕복), `rankingApi.ts` fetch 실패·비200·타임아웃 → null(throw 없음)
+  - 사주: `calculateSaju` 결정성, 알려진 양력·음력 날짜 간지 대조표(5개 이상)·음력↔양력 왕복, 입춘/절입 경계 연·월주 전환, 23시 자시 처리, 시 미입력 시 6글자·hour null, 오행 합(6/8)·퍼센트 합 100·strongest/lacking 동률 규칙, 잘못된 날짜 RangeError, `buildSajuFate` 시너지 타이틀 5×16×4=320 조합 유일성·올해/이달 관계별 문구 결정성(`now` 고정), 공유 URL에 생년월일 미포함
+  - UI(#8·#10): `/ranking` 순위표·내 유형 하이라이트·분포 렌더, 결과 화면 `RankBadgeCard`(로딩→도착, API 실패 시 시드 폴백, `?r=` 진입 시 미기록·본인 완료 1회 기록), `/group` 추가·붙여넣기·`?g=` 진입·링크 복사, `/saju` 입력 폼(양/음력·시 모름)·결과 카드·오행 차트·공유, `/group` `noindex` 메타, v0.5 화면에도 `어스트러스트` 0건, `prefers-reduced-motion` 시 순위·차트 애니메이션 생략, `AdSlot slot="saju"` env 미설정 시 null
 - **빌드 검증**: `npx tsc --noEmit`, `npm run test`, `npm run build` 통과
 - **배포 후 확인**: 모바일 360px에서 전체 흐름 1회, 공유 URL·스티커 저장·도감 딥링크 직접 접속·정적 페이지 접근 확인. 데스크톱(가로)에서 430px 단일 프레임 중앙 정렬과 전환·결과 연출 애니메이션 1회 확인
 
@@ -511,6 +565,9 @@ mbti-kkondae-test/
 | `/about` | 사이트 소개 (목적·문항·점수 산출 방식·운영·문의) — 「꼰대력 감별소」 명의 | #5 |
 | `/privacy` | 개인정보처리방침 (수집 항목·광고 쿠키·Vignette 고지·문의) | #5 |
 | `/terms` | 이용약관 (재미 목적·MBTI 진단 아님 등) | #5 |
+| `/ranking` **(v0.5)** | 전국 MBTI 꼰대 랭킹 — 16유형 평균 꼰대력 1~16위 순위표·전체 점수 분포·오늘의 인기 유형·내 유형 하이라이트 (§16.2) | #8 (+#7 데이터) |
+| `/group` (+ `?g=`) **(v0.5)** | 단톡방 꼰대 서열표 — 다인 1등~꼴찌 서열, 링크 복사·`?r=`/코드 붙여넣기 합치기 (§16.4). `noindex` | #8 (+#7 로직) |
+| `/saju` (+ `?r=`) **(v0.5)** | 사주 × MBTI 꼰대 팔자 풀이 — 생년월일(양/음력·선택 시각) 로컬 계산 → 통합 팔자 감정서 (§16.8) | #10 (+#9 엔진) |
 | 공통 | **푸터**(소개·개인정보처리방침·이용약관·문의), 알 수 없는 경로 → 인트로 안내 | #5 |
 | `/?r=ISTJ-72&n=범종` | 친구가 공유한 결과(선택 닉네임) — 진입 배너에 `범종님은 [ISTJ 대쪽꼰대 · 72%]!` 표시 | #5 |
 
@@ -580,7 +637,7 @@ mbti-kkondae-test/
 |---|---|
 | `/encyclopedia` (+ `?type=`) | 16유형 고유 해설(§12.2-(4)). **고유 콘텐츠의 핵심** — 최소 6,000자 |
 | `/about` | 사이트 목적, 10문항·약 1분 테스트 소개, 점수(0~100%)·4구간·MBTI 16유형 산출 방식 요약, 운영자(고범종 / 개인 프로젝트 — 「어스트러스트」 미표기), 문의, "재미용 테스트이며 심리학적 진단이 아님" 고지 |
-| `/privacy` | 개인정보처리방침: (1) 수집·저장: 회원가입 없음, 응답 원문·닉네임을 서버에 저장하지 않음(URL 쿼리·브라우저 저장만) (2) Google AdSense 광고 쿠키·제3자 광고 사업자 고지 + Google 광고 정책(https://policies.google.com/technologies/ads) 링크 (3) 문의처·시행일. AdSense 정책상 필수. **사이트명은 「꼰대력 감별소」** |
+| `/privacy` | 개인정보처리방침: (1) 수집·저장: 회원가입 없음, 응답 원문·닉네임을 서버에 저장하지 않음(URL 쿼리·브라우저 저장만). **v0.5 추가**: 랭킹 통계용으로 MBTI 유형·점수만 **익명 집계 카운트**로 저장(개인 식별 불가, IP·닉네임·기기 정보 저장 안 함), 단톡방 서열표 닉네임·사주 생년월일은 브라우저·URL에서만 처리(서버 전송 없음) (2) Google AdSense 광고 쿠키·제3자 광고 사업자 고지 + Google 광고 정책(https://policies.google.com/technologies/ads) 링크 (3) 문의처·시행일. AdSense 정책상 필수. **사이트명은 「꼰대력 감별소」** |
 | `/terms` | 이용약관: 서비스 목적(오락), 지식재산권, 책임 제한, 약관 변경, 준거법 — 사이트명 「꼰대력 감별소」 |
 | 문의 | 푸터에 문의 링크. `VITE_CONTACT_EMAIL` 설정 시 이메일, 미설정 시 저장소 Issues(`https://github.com/Bamjong/mbti-kkondae-test/issues`) 링크. 별도 폼·서버 불필요 |
 | `public/robots.txt` | `User-agent: *` / `Allow: /` / `Sitemap: https://kkondae.ustrust.stream/sitemap.xml` |
@@ -612,9 +669,10 @@ mbti-kkondae-test/
 | 4 | 결과 요약과 상세 해설 사이 | `VITE_ADSENSE_SLOT_RESULT` | 최상단 스티커 카드·공유 버튼 → 점수·부캐 요약 아래, 상세 해설(어록·대처법·처방전) 위. 공유 버튼·링크와도 24px 이상 여백 (§15.4) |
 | 5a | 16유형 도감 목록 상단 | `VITE_ADSENSE_SLOT_ENCYCLOPEDIA_TOP` | 도감 타이틀/안내 아래, 그리드 위 |
 | 5b | 16유형 도감 목록 하단 | `VITE_ADSENSE_SLOT_ENCYCLOPEDIA_BOTTOM` | 그리드 아래, 푸터 위 |
+| 6 **(v0.5)** | `/saju` 팔자 감정서 결과 하단 | `VITE_ADSENSE_SLOT_SAJU` | 팔자 결과 카드·공유 버튼 아래 24px 이상 여백, 푸터 위. 입력 폼·버튼 근처 금지. `/saju` 진입은 실URL 문서 이동이라 Vignette 추가 노출 지점(강제 게이트 금지) |
 
 `AdSlot` 컴포넌트 계약 (`src/components/AdSlot.tsx`, #5):
-- props: `{ slot: 'intro' | 'mid' | 'analyzing' | 'result' | 'encyclopediaTop' | 'encyclopediaBottom'; className?: string }` (v0.4: `'analyzing'` 추가)
+- props: `{ slot: 'intro' | 'mid' | 'analyzing' | 'result' | 'encyclopediaTop' | 'encyclopediaBottom' | 'saju'; className?: string }` (v0.4: `'analyzing'` 추가 / v0.5: `'saju'` 추가)
 - **환경변수 미설정 시 아무것도 렌더하지 않는다**(`return null` — 빈 자리·회색 박스·"광고 로드 중" 같은 자리표시 금지, 여백도 차지하지 않음). 개발·심사 전·광고 차단 환경에서 레이아웃이 깨지지 않게.
 - `VITE_ADSENSE_CLIENT_ID`와 해당 슬롯 env가 **둘 다 있을 때만** 렌더:
   - 광고 스크립트(`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=...`)를 한 번만 동적 로드(중복 방지).
@@ -806,7 +864,7 @@ export function buildChallengeUrl(mbti: MbtiType, score: number, nickname?: stri
 
 ## 14. v2 확장 후보 (v0.3 이후)
 
-- 익명 참여 통계(유형별·구간별 완료 카운트) — Cloudflare 무료 티어 검토
+- ~~익명 참여 통계(유형별·구간별 완료 카운트) — Cloudflare 무료 티어 검토~~ → **v0.5 채택(§16)**: 전국 랭킹·단톡방 서열표·사주 팔자 풀이
 - 결과 카드 일러스트/테마 확장, OG 이미지 동적 생성
 - 문항 업데이트·계절별 시나리오 추가, 밈/신조어 반영
 - 카카오톡·인스타그램 공유 최적화(공유 썸네일, 이미지 템플릿)
@@ -906,3 +964,484 @@ export function buildChallengeUrl(mbti: MbtiType, score: number, nickname?: stri
 - **#5(FE·광고·브랜딩)**: 15.2 브랜딩 분리 · 15.3 `/analyzing` 광고 구조 · 15.4 결과 화면 바이럴 배치.
 - v0.2/v0.3 기존 완료 조건 중 GitHub Pages(`404.html`, `base '/mbti-kkondae-test/'`, `bamjong.github.io` URL, Actions Pages 배포) 전제는 15.1이 대체한다.
 
+
+---
+
+## 16. v0.5 — 전국 MBTI 꼰대 랭킹 · 단톡방 서열표 · 사주 × 꼰대 팔자 풀이
+
+> **v0.5 배경 (2026-12-20, 사용자 지시)**
+> ① "그리고 사람들은 자기 말고도 남에게 관심이 많고 한국인은 랭크에 환장하니 그런 것도 추가해줘"
+> ② "마지막쯤에 나온거랑 사주풀이랑 합치면 어떻게될까 하는걸 만들어줘"
+> 담당: **데이터·로직·API** — 고밤순(`for:kobamsunssalmeog1`): 이슈 **#7**(랭킹·서열표) · **#9**(사주 엔진) / **화면·인터랙션** — 고밤종(`for:kobamjong5`): 이슈 **#8**(랭킹·서열표 UI) · **#10**(사주 UI).
+> 원칙: **0원 유지**(Cloudflare Pages Functions + D1 무료 한도), 기존 시그니처 100% 하위 호환, 화면·문구 어디에도 「어스트러스트」 0건(§15.2), 광고 강제 게이트 금지(§15.3).
+
+### 16.1 랭크·백분위·티어 계산 규칙 (순수 함수, 결정적)
+
+입력은 API가 주는 **익명 집계 요약**(전체 점수 히스토그램 `histogram[0..100]` + MBTI 16유형별 `{ count, sum, bands }`)이다.
+
+- `total = Σ_{s=0..100} histogram[s]`
+- **내 순위(동점 공동 순위)**: `rank = 1 + Σ_{s=score+1..100} histogram[s]`
+- **상위 N%**: `topPercent = min(100, max(1, ceil(rank / total * 100)))` — 1이면 전체 1위권. 표본이 0이면 계산하지 않고 시드 폴백(§16.6).
+- **티어(6단계, topPercent 기준)** — LoL 랭크식 "킹받는" 이름:
+
+| 티어 id | 상위 % | 라벨 | emoji | 한 줄 |
+|---|---|---|---|---|
+| `challenger` | 1 ~ 5 | **꼰대 챌린저** | 👑 | 전국에서 손꼽히는 꼰대 — 훈화 한 편이 레전드 |
+| `diamond` | 6 ~ 15 | **꼰대 다이아** | 💎 | 단톡방 존재감 뿜뿜하는 상위권 꼰대 |
+| `gold` | 16 ~ 35 | **꼰대 골드** | 🏅 | 가끔 팩폭으로 분위기 싹 정리하는 실력파 |
+| `silver` | 36 ~ 65 | **꼰대 실버** | 🥈 | 평균대에 안착한 평범한 꼰대력 |
+| `bronze` | 66 ~ 85 | **꼰대 브론즈** | 🥉 | 요즘 애들 말도 통하는 중간층 |
+| `mz` | 86 ~ 100 | **MZ 새싹** | 🌱 | 꼰대력 거의 없는 순수 MZ |
+
+- **내 MBTI 평균 대비**: 유형 평균 `typeAvgRaw = sum / count`(count 0이면 비교 불가 → `even`, `typeAvg = 0`), 표시 `typeAvg = round1(typeAvgRaw)`, `typeDiff = round1(score - typeAvgRaw)`. `typeCompare`: `typeDiff > 0` → `'above'`(높음), `< 0` → `'below'`(낮음), `= 0` → `'even'`(평균과 동률). 화면 문구 예: "ISTJ 평균 62.4% 대비 **+9.6%p 높음**".
+- **16유형 순위(`computeTypeRanking`)**: `typeAvgRaw` 내림차순 → `count` 내림차순 → MBTI 코드 사전순(결정적, 동률 없음)으로 1~16위. `count 0` 유형은 평균 0으로 맨 뒤.
+  - **1위**: `badge: 'crown'`, `badgeEmoji: '👑'`, `badgeLabel: '꼰대 화석 왕좌'`(왕관·화석 배지)
+  - **16위**: `badge: 'baby'`, `badgeEmoji: '🐣'`, `badgeLabel: '단톡방 막내'`(막내 배지)
+  - 그 외 `badge: null`.
+  - 구간 분포: `bandRates[b] = count > 0 ? round1(bands[b] / count * 100) : 0` (탈출~화석 4구간).
+- **전체 분포("남들은 몇 점 나왔지?")**: `binHistogram(histogram, 11)` → `0~9, 10~19, …, 80~89, 90~100` 11구간(마지막 구간은 100 포함). 막대 합 = `total`.
+
+### 16.2 `/ranking` — 전국 MBTI 꼰대 랭킹 화면
+
+- **제목/메타**: `전국 MBTI 꼰대 랭킹 · 꼰대력 감별소` (`document.title`), `meta description` "MBTI 16유형 평균 꼰대력 순위와 전체 참여 분포". `sitemap.xml`에 `https://kkondae.ustrust.stream/ranking` 추가(§12.3.1).
+- **진입점**: 인트로 하단(시작 버튼과 24px 이상 아래) "전국 MBTI 꼰대 랭킹 보기" 링크, 결과 화면 랭크 배지의 "전체 MBTI 순위 보러가기" 버튼, `/ranking` 자체는 푸터 유지.
+- **구성(위 → 아래)**:
+  1. **헤더**: "전국 MBTI 꼰대 랭킹" + 참여 현황 — `source === 'live'`: "지금까지 **{total}명** 참여 · 실시간 집계 / 오늘 {today.total}명 참여, 오늘의 인기 유형 {emoji} {topMbti}" / `source === 'seed'`: "표본 보정 중 · 실측 {sampleSize}명(기준 분포로 계산)" 캡션(작게, 오류처럼 보이지 않게). `today.topMbti === null`이면 오늘 문구 생략.
+  2. **MBTI 16유형 순위표(1위~16위)**: 행마다 `순위` · 배지(1위 👑+화석, 16위 🐣) · `MBTI 이모지 + 유형 코드` · **평균 꼰대력 %(소수 1자리) 가로 바** · `참여자 수 N명` · **4구간 분포 스택 바**(탈출 🌱 / 은근 🍵 / 팩폭 📢 / 화석 🗿 색 구분, 하단 범례). 내 유형(세션의 내 결과 MBTI가 있으면)은 테두리·"MY" 칩으로 하이라이트. **행 탭 → `/encyclopedia?type={MBTI}`**(도감 연동).
+  3. **전체 꼰대력 분포 카드** ("남들은 몇 점 나왔지?"): 11구간 막대 히스토그램 + 내 점수가 있으면 "내 점수 {score}%는 상위 {topPercent}% · {tierE모지} {tier라벨}" 마커/캡션. 막대는 최대값 기준 상대 높이(0이면 높이 0).
+  4. **CTA 2개**: "내 꼰대력 순위 확인하기"(→ `/quiz`), "단톡방 꼰대 서열표 만들기"(→ `/group`).
+  5. 푸터(공통).
+- **로딩·실패**: `/api/ranking` 호출 중에는 스켈레톤(시머) → 도착 시 순위 행 **1위부터 아래로 stagger 슬라이드인** + 평균 바 0→% 채움 + 순위 숫자 팝. API 실패·404·타임아웃이면 **오류 UI 없이 시드 분포 폴백**으로 즉시 렌더(§16.6). `prefers-reduced-motion`이면 애니메이션 없이 최종값.
+- **광고**: v0.5에서는 `/ranking`에 새 광고 슬롯을 추가하지 않는다(후속 과제). 기존 `AdSlot`·`/analyzing` Vignette 규칙(§15.3)은 그대로다.
+- **접근성**: 순위표는 `<ol aria-label="MBTI 유형별 꼰대력 순위">`, 로딩 완료 시 `aria-live="polite"`로 "실시간 순위를 불러왔어요" 안내, 모든 행 터치 타깃 ≥ 44px.
+
+### 16.3 결과 화면 랭크 배지 (`RankBadgeCard`)
+
+- **위치**: §15.4 결과 화면 순서의 **4번(점수·부캐 요약 카드) 바로 아래, 5번 AdSlot 위 = "4-1"**로 삽입. 최상단 스티커 카드·공유 버튼(1~3번)과 상세 해설(6번) 사이. 상세 해설 첫 섹션(꼰대 어록 TOP 3) **앞**에 "이어보기"로 자연스럽게 붙는다.
+- **표시 내용**:
+  - 티어 배지(티어별 색·글로우): `{emoji} {tierLabel}` + **"전국 상위 {topPercent}%"** 큼직하게(0→N% 카운트업)
+  - "전체 {total}명 중 {rank}위"
+  - "내 유형 {MBTI} 평균 {typeAvg}% 대비 **{+typeDiff}%p 높음 / {-typeDiff}%p 낮음 / 평균과 동률**" (`above`/`below`/`even`)
+  - "16유형 중 내 유형은 {typeRank}위" (선택 표시)
+  - **버튼: "전체 MBTI 순위 보러가기"**(→ `/ranking`, 큰 CTA, `data-google-vignette="false"` 권장)
+  - `source === 'seed'`일 때 작은 캡션: "표본 보정 중 — 기준 분포로 계산했어요".
+- **로딩·폴백**: 결과 화면은 배지와 무관하게 즉시 렌더한다. 배지 영역은 고정 높이 스켈레톤 → 데이터 도착 시 스프링 팝 + 카운트업. API가 끊겨도 `resolveRankingStats(null)` 시드로 항상 값이 나오며, 사용자에게 오류 문구를 보여 주지 않는다. `prefers-reduced-motion`이면 즉시 표시.
+- **집계 기록(`POST /api/record`) 규칙**:
+  - **본인이 테스트를 완료해 `/result`(또는 `/analyzing`→`/result`)에 도달한 경우에만** 1회 전송한다. 공유 링크 `?r=`로 남의 결과를 여는 진입에서는 **전송하지 않는다**.
+  - 전송 전 `sessionStorage` 키 `kkondae.recorded.v1`에 마지막 전송 결과 코드(`{MBTI}-{score}`) 확인 → 같으면 재전송하지 않고 `GET /api/ranking`만 호출. 다르면 `POST /api/record { mbti, score }` → 성공 응답의 `ranking`을 바로 사용하고 키 갱신. 실패 시 `GET /api/ranking` 1회 재시도 → 그래도 실패하면 시드 폴백. 요청 타임아웃 기본 2.5초. 닉네임·생년월일 등은 절대 함께 보내지 않는다.
+  - 기록은 통계에만 쓰며 사용자 화면을 막지 않는다(await해도 결과 표시는 이미 완료).
+
+### 16.4 `/group` — 단톡방 꼰대 서열표 (다인 비교, 바이럴 핵심)
+
+**목적**: 친구 링크(`?r=…`)를 열거나 코드를 합쳐 여러 명의 꼰대력을 **1등~꼴찌 서열표**로 비교한다. 서버 저장 없이 **URL 파라미터 `?g=` + 브라우저(`sessionStorage`)**만 사용한다(닉네임을 서버에 저장하지 않기 위함, §16.9).
+
+**결과·그룹 코드 형식**
+- 항목(entry) = `{MBTI}-{score}` 또는 `{MBTI}-{score}~{닉네임}` (닉네임은 `parseNickname` 정제 후 `encodeURIComponent`, 단 `~`는 추가로 `%7E`로 치환).
+- `?g=` 값 = 항목을 쉼표(`,`)로 나열. 예: `g=ISTJ-72~%EB%B2%94%EC%A2%85,ENFP-40~%EC%B2%A0%EC%88%98,ISFJ-55`
+  - `encodeURIComponent`가 쉼표를 `%2C`로 인코딩하므로 쉼표 구분과 충돌하지 않는다. 디코딩은 쉼표로 나눈 뒤 각 항목의 **첫 `~`** 앞을 코드, 뒤를 닉네임으로 본다.
+  - 최대 **20명**(초과분은 뒤에서 버림), 형식이 틀린 항목·`decodeResultCode` 실패 항목은 조용히 버린다. 닉네임 없는 항목은 화면에서 "익명 {MBTI}".
+- **공유 URL**: `https://kkondae.ustrust.stream/group?g={encodePartyParam(entries)}` (`buildPartyUrl`).
+
+**화면 구성(위 → 아래)**
+1. 헤더: "우리 단톡방 꼰대 서열표" + "참여 {N}명" + 안내 캡션 "링크를 받은 사람은 서열표와 닉네임을 볼 수 있어요."
+2. **서열표(1등→꼴찌)**: 행마다 `순위(1위 🥇, 2위 🥈, 3위 🥉, 그 외 숫자; 동점은 같은 순위 + "공동 N위" 배지)` · 닉네임(내 항목이면 "나" 칩) · `MBTI 이모지+유형` · 꼰대력 % 게이지 바 · 구간 라벨(`getBand`). 1위 행은 👑 **"단톡방 꼰대 대장"** 강조(왕관·글로우), 꼴찌 행은 🐣 **"단톡방 MZ 요정"** 강조(동점으로 공동 1위/공동 꼴찌면 해당 행 전부).
+3. **추가·합치기 카드**:
+   - **"내 결과 넣기"**: 이 브라우저에 내 결과(`sessionStorage` 내 결과 코드·닉네임)가 있으면 닉네임 입력(선택, 12자) 후 바로 서열표에 추가. 없으면 "꼰대 테스트 하고 참여하기"(→ `/quiz`, 완료 후 `/result`의 "단톡방 서열표에 추가" 버튼으로 복귀·합류).
+   - **"친구 링크·코드 붙여넣기"** 입력 + "합치기" 버튼: `ISTJ-72`, `ISTJ-72~범종`, 친구 공유 링크(`…/?r=ISTJ-72&n=범종`, `…/result?r=…`), 그룹 링크(`…/group?g=…`)을 모두 받아 `parsePartyInput`으로 항목 추출 → `mergePartyEntries`로 중복 제거 후 추가(최대 20명, 초과 시 안내 토스트). 잘못된 입력은 "서열표 코드를 인식하지 못했어요" 토스트.
+4. **공유 버튼**: "서열표 링크 복사"(클립보드 + "복사됨!" 토스트) · "카톡/공유"(Web Share, 미지원 시 복사 폴백). 두 버튼 `data-google-vignette="false"`.
+5. **서열표 비어 있을 때**: "아직 서열표가 비어 있어요 — 내 결과를 넣고 링크를 단톡방에 뿌려 보세요!" + 퀴즈 CTA(가짜 예시 데이터로 속이지 않는다).
+6. **요청할 데이터 없음(서버 없음)**: 화면은 `sessionStorage` 키 `kkondae.party.v1`의 목록과 URL `?g=`의 항목을 `mergePartyEntries`로 합쳐 보여 준다. `?g=`로 직접 열면 그 목록이 기준이며 열 때마다 로컬에 합쳐 유지. 탭을 닫으면 사라진다(공유는 URL이 원본).
+- **결과 화면 연결**: §15.4 2번 공유/대결 버튼 그룹에 **"단톡방 서열표"** 버튼(👥)을 추가 — 현재 결과(닉네임 포함)를 `/group?g=…`로 넘겨 시작한다(이미 있으면 합치기). 결과 화면에서 "내 결과 넣기" 후 `/group`으로 이동.
+- **진입점**: `/ranking`의 "단톡방 꼰대 서열표 만들기" 버튼, 결과 화면의 "단톡방 서열표" 버튼.
+- **메타**: `/group`은 `<meta name="robots" content="noindex">`(닉네임이 URL에 들어가므로 검색 색인 금지), `title` "우리 단톡방 꼰대 서열표 · 꼰대력 감별소", `sitemap.xml`에는 넣지 않는다.
+
+### 16.5 0원 백엔드 아키텍처 — Cloudflare Pages Functions + D1
+
+- **비용 0원 범위**: Cloudflare Pages Functions 무료 요청 10만/일, D1 무료 행 읽기 500만/일·행 쓰기 10만/일·저장 5GB. 기록 1건은 2행 쓰기이므로 **약 5만 참여/일**까지 무료. 한도 초과·장애 시 API가 503을 주고 프론트는 시드 폴백으로 계속 동작한다(사이트가 깨지지 않음).
+- **파일**:
+  - `functions/api/ranking.ts` — `GET /api/ranking`
+  - `functions/api/record.ts` — `POST /api/record`
+  - `functions/_lib/rankingStore.ts` — 검증·D1 업서트·집계 쿼리·응답 빌더(`_` 접두사는 Pages Functions 라우팅에서 제외). 순수 로직과 DB 호출을 분리해 가짜 D1으로 단위 테스트 가능하게 한다. `functions/**`에서는 `src/data/mbti.ts`의 `MBTI_TYPES`·`src/engine/ranking.ts`의 **type**만 import한다(브라우저 전용 API 사용 금지).
+  - `wrangler.toml` — `pages_build_output_dir = "dist"`, `[[d1_databases]] binding = "DB"`, `database_name = "kkondae-ranking"`, `database_id = "<운영자가 발급 후 입력>"`. 이미 #2가 만든 `wrangler.toml`이 있으면 **`[[d1_databases]]` 블록만 추가**하고 기존 Pages 설정은 유지.
+  - `migrations/0001_init.sql` — 아래 스키마.
+- **D1 스키마** (`migrations/0001_init.sql`):
+  ```sql
+  CREATE TABLE IF NOT EXISTS score_buckets (
+    mbti  TEXT    NOT NULL,
+    score INTEGER NOT NULL CHECK (score BETWEEN 0 AND 100),
+    count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (mbti, score)
+  );
+  CREATE TABLE IF NOT EXISTS daily_counts (
+    day       TEXT    NOT NULL,          -- UTC 'YYYY-MM-DD'
+    mbti      TEXT    NOT NULL,
+    count     INTEGER NOT NULL DEFAULT 0,
+    sum_score INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, mbti)
+  );
+  ```
+  - `score_buckets`: 유형×점수(최대 16×101=1,616행) 카운트만. 개별 기록·시각·닉네임·IP 저장 없음.
+  - `daily_counts`: "오늘의 인기 유형"용 일별 유형 카운트·점수 합(UTC 날짜).
+- **API 계약** (같은 origin, CORS 헤더 없음, 모든 SQL은 `?` 바인딩 파라미터):
+  ```ts
+  // 요약 응답 (GET /api/ranking → 200)
+  interface RankingApiResponse {
+    ok: true;
+    total: number;                 // Σ 전체 참여 수
+    updatedAt: string;             // ISO 8601 (응답 생성 시각)
+    histogram: number[];           // 길이 101, 전체 점수 분포
+    today: { total: number; topMbti: MbtiType | null }; // UTC 오늘 참여 수·최다 유형(동률: count desc → MBTI 코드순)
+    types: Record<MbtiType, {
+      count: number;
+      sum: number;                 // 점수 합
+      bands: { escape: number; mild: number; fact: number; fossil: number };
+    }>;
+  }
+  ```
+  - **`GET /api/ranking`**: `score_buckets` 전체 조회(≤1,616행) → `histogram[101]`·`types`(count·sum·bands: 점수 0~25 escape, 26~55 mild, 56~80 fact, 81~100 fossil) 조립. `daily_counts WHERE day = ?`(UTC 오늘)로 `today`. 응답 헤더 `Cache-Control: public, max-age=30, stale-while-revalidate=60`. 빈 DB면 `total: 0`으로 정상 200(프론트가 시드 폴백).
+  - **`POST /api/record`**: 본문 JSON `{ "mbti": "ISTJ", "score": 72 }`만 허용(2KB 초과 거절, 여분 필드 무시). `mbti`가 16유형이 아니거나 `score`가 0~100 정수가 아니면 `400 { ok:false, error:'invalid_mbti' | 'invalid_score' | 'invalid_body' }`. 성공 시 D1 `batch`로 두 업서트 실행 후 최신 요약을 다시 읽어 **`200 { ok:true, ranking: RankingApiResponse }`**(`Cache-Control: no-store`). 기록은 멱등이 아님(호출마다 +1) — 클라이언트는 §16.3 규칙으로 세션당 1회만 보낸다.
+    ```sql
+    INSERT INTO score_buckets (mbti, score, count) VALUES (?1, ?2, 1)
+      ON CONFLICT(mbti, score) DO UPDATE SET count = count + 1;
+    INSERT INTO daily_counts (day, mbti, count, sum_score) VALUES (?1, ?2, 1, ?3)
+      ON CONFLICT(day, mbti) DO UPDATE SET count = count + 1, sum_score = sum_score + ?3;
+    ```
+  - **오류**: 허용하지 않은 메서드 → `405` + `Allow` 헤더. `env.DB` 바인딩 없음·D1 오류 → `503 { ok:false, error:'db_unavailable' }`(스택·SQL·내부 정보 노출 금지, 본문·IP 로그 금지). 그 외 알 수 없는 오류도 `{ ok:false, error:'server_error' }` 500으로만.
+  - **로컬 개발**: `npm run build && npx wrangler pages dev dist` + `npx wrangler d1 migrations apply kkondae-ranking --local`(wrangler.toml의 `DB` 바인딩 사용). 로컬에서 API가 없거나 실패해도 화면은 시드 폴백으로 동작해야 한다.
+  - **운영자 설정**(코드 범위 밖 체크리스트): §16.11.
+
+### 16.6 데이터·엔진 계약 — 랭킹·서열표 (이슈 #7 → #8)
+
+모두 순수 TypeScript·런타임 의존성 0(단 `rankingApi.ts`는 `fetch`만 사용). `src/engine/index.ts`에서 아래를 재수출한다.
+
+**`src/engine/ranking.ts`**
+```ts
+export type RankTierId = 'challenger' | 'diamond' | 'gold' | 'silver' | 'bronze' | 'mz';
+export interface RankTier {
+  id: RankTierId;
+  label: string;        // "꼰대 챌린저" …
+  emoji: string;        // "👑" …
+  minTopPercent: number; // 1, 6, 16, 36, 66, 86
+  maxTopPercent: number; // 5, 15, 35, 65, 85, 100
+  tagline: string;
+}
+export const RANK_TIERS: readonly RankTier[]; // topPercent 오름차순 6개 (§16.1 표)
+export function getRankTier(topPercent: number): RankTier; // 1~100 클램프 후 매핑
+
+export type RankingSource = 'live' | 'seed';
+export interface MbtiAggregate {
+  count: number;
+  sum: number;
+  bands: Record<BandId, number>;
+}
+export interface RankingApiResponse {
+  ok: true;
+  total: number;
+  updatedAt: string;
+  histogram: number[];              // 길이 101
+  today: { total: number; topMbti: MbtiType | null };
+  types: Record<MbtiType, MbtiAggregate>;
+}
+export interface RankingStats {
+  source: RankingSource;
+  total: number;                    // 계산에 쓰는 유효 표본 수(시드 보정 포함)
+  sampleSize: number;               // 실측 참여 수(시드만이면 0)
+  updatedAt: string | null;
+  today: { total: number; topMbti: MbtiType | null };
+  histogram: number[];              // 길이 101
+  types: Record<MbtiType, MbtiAggregate>;
+}
+export const LIVE_MIN_SAMPLE = 100; // 이 이상 실측이면 시드 없이 실측만 사용
+
+/** API 응답 → RankingStats (source 'live', sampleSize = total) */
+export function rankingStatsFromApi(res: RankingApiResponse): RankingStats;
+/** 두 통계 합산(히스토그램·유형별 count/sum/bands 각각 더함, source는 호출부에서 지정) */
+export function mergeRankingStats(a: RankingStats, b: RankingStats, source: RankingSource): RankingStats;
+/**
+ * 폴백 결정 규칙:
+ * - null/undefined → BASELINE_RANKING_STATS (source 'seed', sampleSize 0, total 1600)
+ * - 실측 total < 100 → 시드 + 실측 합산 보정(source 'seed', sampleSize = 실측 total)
+ * - 실측 total ≥ 100 → 실측 그대로(source 'live', sampleSize = total)
+ */
+export function resolveRankingStats(res: RankingApiResponse | null | undefined): RankingStats;
+
+export interface RankBadge {
+  mbti: MbtiType;
+  score: number;
+  rank: number;            // 1 + 나보다 높은 점수 인원 (동점 공동 순위)
+  total: number;
+  topPercent: number;      // 1~100
+  tier: RankTierId;
+  tierLabel: string;
+  tierEmoji: string;
+  typeRank: number;        // 내 MBTI의 16유형 중 순위(1~16)
+  typeAvg: number;         // 소수 1자리
+  typeDiff: number;        // score - typeAvgRaw, 소수 1자리
+  typeCompare: 'above' | 'below' | 'even';
+  source: RankingSource;
+}
+export function computeRankBadge(mbti: MbtiType, score: number, stats: RankingStats): RankBadge;
+
+export interface TypeRankingRow {
+  rank: number;            // 1~16
+  mbti: MbtiType;
+  avgScore: number;        // 소수 1자리
+  count: number;
+  bandCounts: Record<BandId, number>;
+  bandRates: Record<BandId, number>; // 0~100 소수 1자리
+  badge: 'crown' | 'baby' | null;
+  badgeEmoji: string | null;   // '👑' | '🐣' | null
+  badgeLabel: string | null;   // '꼰대 화석 왕좌' | '단톡방 막내' | null
+}
+export function computeTypeRanking(stats: RankingStats): TypeRankingRow[]; // 16행, 1위→16위
+
+export interface HistogramBin { index: number; from: number; to: number; count: number; }
+export function binHistogram(histogram: number[], bins?: number): HistogramBin[]; // 기본 11구간(0~9 … 90~100), 합 = total
+```
+
+**`src/data/rankingSeed.ts`** — 시드 기준 분포(폴백)
+- `BASELINE_RANKING_STATS: RankingStats` — 16유형 × 각 100명 = **total 1,600**, `source: 'seed'`, `sampleSize: 0`, `updatedAt: null`, `today: { total: 0, topMbti: null }`.
+- 난수 없이(결정적 공식/고정 표) 유형별로 서로 다른 기준 평균(대략 38~72% 범위 — ISTJ·ESTJ·ENTJ 상위권, ENFP·ESFP·INFP 하위권 등 유형 성향 반영)과 0~100 점수 분포를 만든다. histogram[0..100] 합 = 1,600, `types[m].count` 합 = 1,600, `bands` 합 = count. 16유형 평균이 전부 같지 않아야 한다(테스트).
+
+**`src/engine/rankingApi.ts`** — fetch 래퍼(throw 없음)
+```ts
+export interface RankingApiOptions { timeoutMs?: number; baseUrl?: string; } // baseUrl 기본 '' (same origin)
+/** GET /api/ranking — 실패·비200·JSON 오류·타임아웃(기본 2500ms)·셰이프 불량 → null */
+export function fetchRanking(opts?: RankingApiOptions): Promise<RankingApiResponse | null>;
+/** POST /api/record { mbti, score } → 성공 시 응답의 ranking, 실패 시 null */
+export function recordResult(mbti: MbtiType, score: number, opts?: RankingApiOptions): Promise<RankingApiResponse | null>;
+```
+- 응답 셰이프 검증: `ok === true`, `total`·`histogram`(길이 101)·16유형 키·`types[m].bands` 4키 — 불량이면 null. `AbortController`로 타임아웃 후 정리. 브라우저 밖(vitest node)에서도 `fetch` 모킹으로 테스트 가능하게.
+
+**`src/engine/party.ts`** — 단톡방 서열표 로직
+```ts
+export interface PartyEntry { mbti: MbtiType; score: number; nickname: string | null; }
+export interface PartyRankRow extends PartyEntry {
+  rank: number;            // 공동 순위(경쟁 순위: 1,1,3)
+  isFirst: boolean;        // rank === 1 (동점 1위 모두 true)
+  isLast: boolean;         // rank === 최하위 공동 순위 (동점 꼴찌 모두 true)
+  gapFromFirst: number;    // 최고 점수 - 내 점수 (0~100)
+  band: BandId;            // getBand(score)
+  title: string;           // 1위 "단톡방 꼰대 대장" / 꼴찌 "단톡방 MZ 요정" / 그 외 BAND 라벨
+  titleEmoji: string;      // '👑' / '🐣' / BAND emoji
+}
+export const PARTY_MAX_ENTRIES = 20;
+/** 점수 내림차순 → MBTI 코드 사전순 → 닉네임(없으면 빈 문자열) 사전순. 공동 순위 부여. */
+export function sortPartyRanking(entries: PartyEntry[]): PartyRankRow[];
+/** ?g= 값 인코딩(닉네임 encodeURIComponent 후 ~→%7E), 최대 20명 */
+export function encodePartyParam(entries: PartyEntry[]): string;
+/** ?g= 값(또는 전체 쿼리/URL) 파싱: 형식 오류·잘못된 코드는 버림, 최대 20명 */
+export function parsePartyParam(raw: string | null | undefined): PartyEntry[];
+/** baseUrl(?g= 쿼리 병합 규칙은 buildShareUrl과 동일) + "g=..." → 그룹 링크 */
+export function buildPartyUrl(entries: PartyEntry[], baseUrl?: string): string;
+/** 붙여넣기 입력 하나에서 항목 추출: 'ISTJ-72', 'ISTJ-72~범종', ?r= 공유 링크, ?g= 그룹 링크 */
+export function parsePartyInput(raw: string | null | undefined): PartyEntry[];
+/** 기존 목록 + 새 항목: (mbti, score, nickname) 완전 중복 제거 후 최대 20명 유지 */
+export function mergePartyEntries(existing: PartyEntry[], incoming: PartyEntry[]): PartyEntry[];
+```
+- 닉네임은 `parseNickname`(§12.4.3)으로 정제한다. 점수는 0~100 정수만 허용.
+
+### 16.7 화면·인터랙션 (랭킹·서열표 — 이슈 #8)
+
+- **라우터**: `/ranking`·`/group` 추가(§12.1). `public/_redirects`(`/* /index.html 200`)가 딥링크를 그대로 처리하므로 추가 파일 불필요. 라우트별 `document.title`·`meta description` 갱신, `/group`은 `robots=noindex`.
+- **새 컴포넌트**(§6 트리): `RankBadgeCard.tsx`, `RankingScreen.tsx`, `PartyScreen.tsx`, 훅 `useRankingStats.ts`·`usePartyBoard.ts`. 결과 화면(`ResultScreen.tsx`)에 `RankBadgeCard` 삽입(§16.3), 공유 버튼 그룹에 "단톡방 서열표" 버튼·"내 결과 넣기" 연결 추가.
+- **@430px 모바일 단일 프레임**(§13.1) 유지, PC·가로 별도 레이아웃 없음.
+- **애니메이션(§13.3 연장, GPU transform/opacity, 입력 차단 없음)**:
+  - `/ranking`: 행 stagger 슬라이드인(위→아래, 40~60ms 간격), 평균 바 0→% `scaleX` 채움, 1위 행 왕관 글로우/반짝임 루프(은은하게), 16위 🐣 행 살짝 바운스, 순위 숫자 팝. 분포 막대 stagger 성장.
+  - 결과 `RankBadgeCard`: 티어 배지 스프링 팝 + "상위 N%" 0→N% 카운트업 + 파티클 1회(티어 색), 배지 탭 시 §13.2 프레스 피드백·진동.
+  - `/group`: 새 항목 추가 시 행이 위로 **FLIP/스태거 정렬 이동**, 1위 등극 순간 왕관 낙하 + 컨페티 1회(총 1.5초 이내), 점수 바 채움, 내 항목 펄스 1회. 탭/공유 버튼 프레스 피드백.
+  - `prefers-reduced-motion: reduce` → 모든 이동·팝·카운트업·컨페티 생략, 최종 값 즉시(또는 ≤120ms 페이드).
+- **브랜드**: 새 화면·문구·공유 텍스트·`title`에도 「어스트러스트」·「ustrust」(도메인 `kkondae.ustrust.stream` 제외) 0건, 「꼰대력 감별소」 명의(§15.2).
+- **문구 톤**: 유쾌·자조, 비하·혐오·차별·성적 표현 금지. "킹받는" 티어·서열이지만 사람 자체를 깎아내리지 않는다.
+
+### 16.8 사주 × MBTI 꼰대 팔자 풀이 (`/saju`) — v0.5 추가
+
+> 사용자 추가 지시: "마지막쯤에 나온거랑 사주풀이랑 합치면 어떻게될까 하는걸 만들어줘"
+> 담당: 만세력·조합 엔진·문구 데이터 → **#9**(고밤순) / 입력 폼·감정서 UI·차트·공유·광고 → **#10**(고밤종). **외부 유료 API·AI API 없이 순수 TS 로컬 계산**, 서버 저장 없음.
+
+#### (1) 기능 흐름
+1. **결과 화면 하단/이어보기 섹션**(§15.4 6번 상세 해설 아래, "다시 하기" 근처)에 **`SajuTeaserCard`**: "🔮 내 사주랑 합치면 무슨 팔자일까?" + 한 줄 설명 + **"사주 합치기"** 버튼 → `<a href="/saju?r={MBTI}-{score}">` 실이동(문서 이동, AdSense Vignette 추가 노출 지점, 강제 게이트 아님). 내 결과는 `sessionStorage`(기존 내 결과 저장)와 `?r=`로 전달.
+2. **`/saju` 화면**: 내 결과(`?r=` 또는 `sessionStorage`)가 없으면 "꼰대 테스트를 먼저 해 주세요" + `/quiz` CTA(사주만 단독으로는 풀이하지 않는다 — 꼰대력과의 조합이 핵심).
+3. **생년월일 입력 폼**: 년/월/일(숫자 입력 또는 셀렉트), **양력/음력 토글**(기본 양력; 음력 선택 시 "윤달" 체크 표시), **태어난 시(선택)** — "모름"(기본) / 0~23시(또는 시:분). 1900~2100년 범위만 안내. 입력 폼에 **"생년월일은 서버로 보내지 않아요. 이 브라우저에서만 계산돼요."** 안내 상시 표시. 잘못된 날짜(2/30, 범위 밖, 존재하지 않는 음력 윤달)는 인라인 오류 메시지.
+4. **"팔자 풀이 보기"** 탭(§13.2 프레스 피드백) → 로컬에서 `calculateSaju` → `buildSajuFate` 계산 → **통합 팔자 감정서** 렌더(§16.8 (4)).
+5. **공유**: "팔자 공유하기"(Web Share → 미지원 시 링크 복사 폴백, 토스트), "링크 복사". **공유 URL은 `https://kkondae.ustrust.stream/saju?r={MBTI}-{score}`** — **생년월일·태어난 시는 URL에 담지 않는다**(`buildSajuShareUrl`). 공유 텍스트에 시너지 타이틀·한 줄 요약 포함(§16.8 (3)).
+6. **광고**: 결과 화면 → `/saju` 실이동 = AdSense Vignette 자연 트리거 지점(`data-google-vignette="false"`를 붙이지 않는다). 팔자 감정서 결과 아래 `AdSlot slot="saju"`(`VITE_ADSENSE_SLOT_SAJU`, §12.3.2 표 6번) — 버튼·입력창과 ≥24px 여백, 푸터 위, env 미설정 시 null, **광고를 봐야/눌러야 결과가 열리는 게이트 금지**(§15.3 원칙 그대로 — 입력·계산·결과 표시는 광고 상태와 무관).
+
+#### (2) 0원 만세력 계산 규칙 (`src/engine/saju/`)
+- **음양력 변환** (`lunar.ts`): 음력→양력·양력→음력 변환을 위한 **1900~2100년 음력 월별 일수·윤달 테이블**(KARI 음양력 데이터 기반, 코드 내 상수 테이블 — 외부 의존성 0)을 내장. 입력은 **양력·음력 모두 지원**(음력 + 윤달 여부). 지원 범위 밖·존재하지 않는 날짜는 `RangeError`.
+- **절기·입춘 테이블**: 연도별 **입춘일**(연주 경계)과 **12절(節) 입절일**(월주 경계: 입춘·경칩·청명·입하·망종·소서·입추·백로·한로·입동·대설·소한) 테이블을 내장(1900~2100, 날짜 기준, 시각은 미세 오차 허용). 경계 당일은 테이블의 입절 시각이 없으므로 **입절일 당일 00:00부터 다음 절기로 본다**는 단순·결정적 규칙을 쓰고 그 한계를 주석·화면에 남기지 않되 테스트로 고정.
+- **간지(60갑자)**:
+  - **연주**: 입춘일 기준 연도(입춘 전이면 전년도)의 연간지. `(연도 - 4) mod 10` 천간, `(연도 - 4) mod 12` 지지.
+  - **월주**: 절기 월(입춘~경칩 전 = 인월)로 월지 결정, 월간은 연간에 따른 **오호둔(五虎遁)**(갑·기년 병인월 시작 등).
+  - **일주**: 검증된 기준일 앵커로부터 경과 일수 `mod 60`. 구현 시 공신력 있는 만세력과 대조한 **고정 기대값 테스트(양력·음력 5개 이상 날짜)**를 둔다.
+  - **시주**: 태어난 시가 있으면 2시간 단위 12시지(자 23~01, 축 01~03 … 해 21~23), 시간은 일간에 따른 **오서둔(五鼠遁)**. **자시 경계는 조자시 규칙**(23:00~23:59는 그날 일주 유지 + 자시 시주, 00:00~00:59도 자시). 시:분 입력 시 `minute`은 시지 판정에만 사용(기본 0). 시가 없으면 `hour: null`, `hourKnown: false`.
+  - 천간·지지는 한글 한 글자(`갑`~`계`, `자`~`해`)로 표기.
+- **오행 분포** (`pillars.ts`): 천간 오행(갑을=목, 병정=화, 무기=토, 경신=금, 임계=수) + 지지 본기 오행(인·묘=목, 사·오=화, 진·술·축·미=토, 신·유=금, 해·자=수)을 글자마다 1점. 4주=8글자(시 모름=6글자). `percents`는 합 100이 되도록 소수 1자리 반올림 후 마지막 보정값 조정.
+  - `strongest`: 최다 오행. 동률이면 고정 우선순위 `wood → fire → earth → metal → water`.
+  - `lacking`: 카운트 0인 오행 중 같은 우선순위 첫 번째. 없으면 `null`.
+  - `dayMaster`: 일간 오행.
+  - 성별·대운·신살·용신 등은 다루지 않는다(입력 최소화·재미 목적).
+- **올해·이달**: `now`(기본 `new Date()`)를 **Asia/Seoul 기준**으로 연·월을 얻어, 올해 간지 = KST 달력 연도의 연간지(예: 2026 병오), 이달 간지 = `now` 날짜의 절기 월주.
+- **조합 규칙** (`fate.ts` + `src/data/saju.ts` 데이터):
+  - **시너지 타이틀** = `"{ELEMENT_PHRASE[strongest]} {MBTI_KKONDAE_ADJ[mbti]} {BAND_SAJU_ROLE[band]} 팔자"` — 예: `"불 기운 폭주하는 직진형 팀장 팩폭 선배 팔자"`. 조각은 각각 5개·16개·4개 모두 서로 달라 **5×16×4 = 320개 조합 전부 유일**(테스트).
+    - `ELEMENT_PHRASE`: wood "나무처럼 쭉 뻗는", fire "불 기운 폭주하는", earth "대지처럼 묵직하게 버티는", metal "칼같이 자르는", water "물처럼 스며드는" (톤 예시, 고밤순이 다듬어도 됨 — 5개 서로 달라야 함)
+    - `MBTI_KKONDAE_ADJ`: 16유형 각각 고유 수식구(예: ISTJ "원칙과 기록으로 조지는", ESTJ "회의실 지배자인", ENFP "텐션으로 분위기 싹쓸이하는" …)
+    - `BAND_SAJU_ROLE`: escape "MZ 수호자", mild "은근슬쩍 잔소리하는", fact "팩폭 선배", fossil "훈화 레전드"
+  - **설명(`description`)**: `ELEMENT_DESC[strongest]` + `BAND_SAJU_DESC[band]` + (부족 오행 있으면) `LACKING_NOTE[lacking]`을 합친 2~3문장. 유쾌·자조 톤, 비하·공포 조장·과학적 단정 금지. 데이터: `SAJU_ELEMENT_META`(5: 이름·한자·이모지·색·키워드), `ELEMENT_DESC`(5), `LACKING_NOTE`(5), `BAND_SAJU_DESC`(4).
+  - **올해·이달 주의 포인트**: `relation(A = 올해 오행, B = strongest)` 5종 — `same`(같은 기운 증폭 — 꼰대력 과열 주의) / `produces`(A생B — 올해가 내 강한 기운을 키움, 폭주 주의) / `producedBy`(B생A — 내 기운이 새는 해, 말조심·체력) / `overcomes`(B극A — 내가 올해 기운을 누름, 직설 주의) / `overcomeBy`(A극B — 올해가 나를 압박, 압박 꼰대력 주의). (오행 상생 목→화→토→금→수→목, 상극 목→토→수→화→금→목.) **`headline`은 올해 relation**, **`tip`은 이달 relation**의 문구(같은 relation이면 같은 문장 — 결정적) + `band` 보정 한 줄. 데이터: `SAJU_CAUTION_TEXT: Record<relation, { headline: string; tip: string }>`.
+  - **개운 처방(`remedy`)**: 기준 오행 = `lacking ?? strongest`. `luckyItem`·`luckyColor`·`luckyPlace`는 `SAJU_LUCKY_BY_ELEMENT[기준 오행]`(5세트, 예: 목 — "초록 화분", "연두·초록", "공원 산책"), `talkTip`은 `SAJU_TALK_TIP_BY_BAND[band]`(4개, 예: fossil "오늘만큼은 '요즘은 이렇더라'로 시작해 보세요"). 단정·미신 강요 표현 대신 제안형.
+  - **공유**:
+    - `share.url = buildSajuShareUrl(mbti, score, baseUrl)` → `https://kkondae.ustrust.stream/saju?r={MBTI}-{score}` (**생년월일·시 미포함**).
+    - `share.text`: 시너지 타이틀 + 한 줄 오행 요약 + "내 사주 × 꼰대력 팔자 보러 가기 {url}" (토큰 치환 완료, 길이 200자 이내 권장).
+- **유의 문구**: `/saju` 화면·공유 하단에 "재미로 보는 사주 풀이예요 — 실제 운세·의학·심리 진단이 아니에요." 고지(§12.3.1의 재미 고지와 동일 정신).
+
+#### (3) 데이터·엔진 계약 (`src/engine/saju/index.ts` → `src/engine/index.ts` 재수출)
+```ts
+export type SajuElement = 'wood' | 'fire' | 'earth' | 'metal' | 'water';
+export type SajuCalendar = 'solar' | 'lunar';
+export interface SajuInput {
+  year: number;              // 1900~2100
+  month: number;             // 1~12 (양력/음력 공통)
+  day: number;               // 1~31
+  calendar: SajuCalendar;    // 기본 'solar'
+  lunarLeap?: boolean;       // 음력 윤달 여부 (calendar==='lunar'일 때만 유효)
+  hour?: number | null;      // 0~23, null/undefined = 시 모름
+  minute?: number | null;    // 0~59, 기본 0 (시지 경계 판정용)
+}
+export interface SajuPillar {
+  stem: string;              // 한글 1자 ('갑'…'계')
+  branch: string;            // 한글 1자 ('자'…'해')
+  stemElement: SajuElement;
+  branchElement: SajuElement;
+}
+export interface SajuChart {
+  solarDate: { year: number; month: number; day: number }; // 변환된 양력 날짜
+  isLeapMonth: boolean;
+  hourKnown: boolean;
+  pillars: { year: SajuPillar; month: SajuPillar; day: SajuPillar; hour: SajuPillar | null };
+  elements: Record<SajuElement, number>;  // 글자 수(6 또는 8)
+  percents: Record<SajuElement, number>;  // 합 100, 소수 1자리
+  strongest: SajuElement;
+  lacking: SajuElement | null;
+  dayMaster: SajuElement;
+}
+export function calculateSaju(input: SajuInput): SajuChart; // 순수·결정적, 잘못된 입력은 RangeError
+
+export type SajuRelation = 'same' | 'produces' | 'producedBy' | 'overcomes' | 'overcomeBy';
+export interface SajuFateInput {
+  mbti: MbtiType;
+  score: number;             // 0~100 정수
+  saju: SajuInput;
+}
+export interface SajuFateResult {
+  chart: SajuChart;
+  generatedFor: { yearGanji: string; monthGanji: string }; // 예: '병오', '경자'
+  elementSummary: {
+    strongest: SajuElement; strongestPercent: number;
+    lacking: SajuElement | null; text: string; // "가장 강한 기운: 화 37.5% · 부족한 기운: 금 0%"
+  };
+  synergy: { title: string; description: string; emoji: string };
+  caution: {
+    yearElement: SajuElement; monthElement: SajuElement;
+    relation: SajuRelation;    // 올해 오행 vs strongest
+    monthRelation: SajuRelation;
+    headline: string; tip: string;
+  };
+  remedy: { luckyItem: string; luckyColor: string; luckyPlace: string; talkTip: string };
+  share: { text: string; url: string };
+}
+export function buildSajuFate(input: SajuFateInput, now?: Date): SajuFateResult; // now 기본 new Date(), KST 기준
+export function buildSajuShareText(args: {
+  mbti: MbtiType; score: number; nickname?: string | null; fate: SajuFateResult; baseUrl?: string;
+}): string;
+export function buildSajuShareUrl(mbti: MbtiType, score: number, baseUrl?: string): string; // /saju?r={MBTI}-{score}
+```
+- 기본 baseUrl은 §15.1의 `https://kkondae.ustrust.stream/` 규칙을 따른다(끝 슬래시·기존 쿼리 병합은 `buildShareUrl`과 동일).
+- `src/data/saju.ts` 데이터: `SAJU_ELEMENT_META`, `ELEMENT_PHRASE`, `MBTI_KKONDAE_ADJ`, `BAND_SAJU_ROLE`, `ELEMENT_DESC`, `LACKING_NOTE`, `BAND_SAJU_DESC`, `SAJU_CAUTION_TEXT`, `SAJU_LUCKY_BY_ELEMENT`, `SAJU_TALK_TIP_BY_BAND` (+ 타입 export).
+
+#### (4) 화면·애니메이션 (`SajuScreen`·`SajuResultCard`·`ElementChart` — 이슈 #10)
+- **입력 폼**: 430px 단일 프레임. 년/월/일 입력(모바일 숫자 키패드 `inputMode="numeric"`), 양력/음력 세그먼트 토글(스프링 슬라이드), 음력일 때만 "윤달" 체크, "태어난 시" 셀렉트(모름 기본 + 0~23시/시:분), "팔자 풀이 보기" 큰 버튼. 개인정보 미수집 안내 상시 노출. 입력값은 계산에만 쓰고 `sessionStorage` 키 `kkondae.saju.v1`에만 임시 보관(탭 닫으면 소멸, 서버 전송 0건).
+- **결과 = 부적/감정서 스타일 `SajuResultCard`** (위→아래):
+  1. 감정서 헤더: "꼰대력 감별소 · 사주 팔자 감정서" + "팔자 감정 완료" 도장("쾅!" 스탬프, §13.3 스타일)
+  2. **사주 원국 표**: 연·월·일·시 4주 천간/지지(한글 + 한자 병기), 시 모름이면 시주 칸에 "시 미상". 일간 강조.
+  3. **① 오행 요약**: 가장 강한 기운 · 부족한 기운 + 설명. `ElementChart`: **오행 컬러 바**(목=초록, 화=빨강, 토=노랑/갈색, 금=흰/회색, 수=파랑 — 접근성 위해 색+라벨) 0→% 성장 애니메이션 + **오각형 레이더 차트**(SVG polygon이 중심에서 바깥으로 600~900ms 드로잉, 정점에 이모지/라벨). 값은 텍스트로도 병기(색각 이상 대응).
+  4. **② 시너지 타이틀**: `synergy.emoji` + 큰 타이틀(예: "불 기운 폭주하는 직진형 팀장 팩폭 선배 팔자") + `description` 2~3문장. 부적 테두리·낙관(도장) 장식.
+  5. **③ 올해·이달 포인트 & 개운 처방**: `caution.headline`·`caution.tip`(올해·이달 간지 표기) + 개운 처방 4칸(행운 아이템·컬러·장소·대화 팁).
+  6. **공유 버튼**: "팔자 공유하기"(Web Share/복사 폴백)·"링크 복사" (`data-google-vignette="false"`), (선택) "부적 이미지 저장" — 저장 시 html-to-image 동적 import(초기 번들 유지), 실패 시 토스트 안내.
+  7. 유의 문구("재미로 보는…") + 여백 ≥24px → **`AdSlot slot="saju"`** → 푸터.
+- **전환 연출**: 결과 등장 시 감정서가 위에서 살짝 회전하며 내려앉고 도장 스탬프 1회 + 먼지/스파클 버스트, 오행 바·레이더 드로잉 stagger, 타이틀 글자 팝. 진동 패턴은 §13.2 규칙 내 1회. 전체 1.5초 이내, 입력 차단 없음.
+- **`prefers-reduced-motion`**: 드로잉·스탬프·파티클 생략, 수치·차트 최종 상태 즉시 표시.
+- **라우트·메타**: `/saju`(§12.1), `title` "사주 × MBTI 꼰대 팔자 풀이 · 꼰대력 감별소", `meta description`, `sitemap.xml`에 `https://kkondae.ustrust.stream/saju` 추가. 새 화면에도 「어스트러스트」 0건.
+- **결과 화면 배치**: `SajuTeaserCard`는 §15.4 6번(상세 해설·닉네임 입력·다시 하기) 맨 아래 "이어보기" 섹션. 최상단 스티커·공유 버튼·랭크 배지·AdSlot을 가리지 않는다.
+
+#### (5) 사주 개인정보·정책
+- **생년월일·태어난 시는 서버로 전송·저장하지 않는다** — 계산은 전부 브라우저 로컬 순수 함수. API 호출·로그·분석 어디에도 싣지 않는다.
+- **URL에 생년월일을 담지 않는다**: 공유 URL은 `/saju?r={MBTI}-{score}`뿐. (입력값은 `sessionStorage` 임시 보관만, 탭 닫으면 삭제.)
+- `/privacy`에 "사주 풀이: 생년월일·태어난 시는 기기에서만 처리되며 서버로 전송·저장하지 않음. 재미 목적이며 실제 운세·의학·심리 진단이 아님" 문구 추가(#10).
+- `/saju` 진입·결과도 광고 게이트 없음 — 광고 미로드·차단·env 미설정이어도 동일하게 계산·표시.
+
+### 16.9 프라이버시 · 정책 요약 (v0.5)
+
+| 데이터 | 어디에 | 서버 전송 | 비고 |
+|---|---|---|---|
+| MBTI 유형, 꼰대력 점수 | `POST /api/record` → D1 `score_buckets`·`daily_counts` **집계 카운트** | O (익명) | 닉네임·IP·기기·시각(개별)·식별자 저장 없음. 쿠키 없음. 세션당 1회 전송 |
+| 단톡방 서열표 항목(닉네임 포함) | URL `?g=` + `sessionStorage` | **X** | 링크를 받은 사람은 서열표·닉네임을 볼 수 있음(화면 안내). `/group` `noindex` |
+| 사주 생년월일·태어난 시 | 브라우저 메모리·`sessionStorage` | **X** | 로컬 계산만. 공유 URL·텍스트에 생년월일 미포함 |
+| 광고 | Google AdSense만(기존) | — | `VITE_ADSENSE_CLIENT_ID` 설정 시에만. 강제 게이트 금지 |
+
+- API는 익명 집계만 저장하므로 개인을 식별할 수 없고, 개별 기록을 보관하지 않아 삭제 요청 대상이 없다(집계 카운트뿐). `/privacy`에 이 내용을 「꼰대력 감별소」 명의로 기재(어스트러스트 0건).
+- `/ranking`·`/saju`는 `sitemap.xml`에 추가, `/group`은 `noindex`·sitemap 제외.
+
+### 16.10 완료 조건 · 검증 (v0.5)
+
+**#7 (고밤순 — 랭킹·서열표 로직 + API)**
+- [ ] `src/engine/ranking.ts`: `RANK_TIERS`·`getRankTier`·`rankingStatsFromApi`·`mergeRankingStats`·`resolveRankingStats`·`computeRankBadge`·`computeTypeRanking`·`binHistogram` + 타입 (`src/engine/index.ts` 재수출)
+- [ ] `src/data/rankingSeed.ts`: `BASELINE_RANKING_STATS`(total 1,600, 16유형 각 100명, 유형별 기준 평균 상이, 히스토그램 101 합 일치) + `LIVE_MIN_SAMPLE = 100`
+- [ ] `src/engine/rankingApi.ts`: `fetchRanking`·`recordResult`(타임아웃 2.5초, 실패 시 null, 셰이프 검증)
+- [ ] `src/engine/party.ts`: `sortPartyRanking`·`encodePartyParam`·`parsePartyParam`·`buildPartyUrl`·`parsePartyInput`·`mergePartyEntries`·`PARTY_MAX_ENTRIES = 20`
+- [ ] `functions/api/ranking.ts`·`functions/api/record.ts`·`functions/_lib/rankingStore.ts`·`migrations/0001_init.sql`·`wrangler.toml`(`[[d1_databases]] binding="DB"`) — §16.5 계약(검증 400·405·503, 업서트, 캐시 헤더)
+- [ ] 단위 테스트: §10 v0.5 데이터·로직·API 항목 전부, 기존 테스트 통과 유지, `npx tsc --noEmit`·`npm run test`·`npm run build` 통과
+
+**#8 (고밤종 — 랭킹·서열표 UI)**
+- [ ] 결과 화면 §15.4 4-1에 `RankBadgeCard`(티어 배지·상위 N%·순위·유형 평균 대비·`전체 MBTI 순위 보러가기`), 비동기 로딩 스켈레톤→팝, API 실패 시 시드 폴백·오류 UI 없음, 본인 완료 1회만 `POST /api/record`(`?r=` 진입 미전송, `kkondae.recorded.v1`)
+- [ ] 결과 화면 공유 버튼 그룹에 "단톡방 서열표" 버튼 추가(내 결과·닉네임 포함 `/group?g=…`)
+- [ ] `/ranking`: 헤더 참여 현황·오늘의 인기 유형, 16유형 1~16위 순위표(1위 👑·16위 🐣·평균 바·참여자 수·4구간 분포, 내 유형 하이라이트, 행→`/encyclopedia?type=`), 전체 분포 11구간 히스토그램 + 내 위치, CTA 2개, 로딩 스켈레톤, `title`/`meta`, `sitemap.xml`에 `/ranking`
+- [ ] `/group`: 서열표 1등~꼴찌(공동 순위·1위 👑 단톡방 꼰대 대장·꼴찌 🐣 단톡방 MZ 요정·내 항목 "나"), 내 결과 넣기, 친구 링크·코드 붙여넣기 합치기(오류 토스트·20명 제한), 서열표 링크 복사·Web Share, 빈 상태, `sessionStorage` `kkondae.party.v1`, `noindex`
+- [ ] 인트로에 "전국 MBTI 꼰대 랭킹 보기" 링크, 430px 프레임·화려한 순위 애니메이션(§16.7)·`prefers-reduced-motion`·접근성(`ol`·`aria-live`·44px)
+- [ ] `어스트러스트` 0건, `npx tsc --noEmit`·`npm run test`·`npm run build` 통과
+
+**#9 (고밤순 — 사주 만세력·조합 엔진)**
+- [ ] `src/engine/saju/lunar.ts`·`pillars.ts`·`fate.ts`·`index.ts`, `src/data/saju.ts`, `src/engine/index.ts` 재수출
+- [ ] 양력·음력(윤달 포함) 1900~2100 변환, 입춘·12절 기준 연·월주, 앵커 기반 일주, 오서둔 시주(조자시), 오행 카운트/퍼센트/strongest/lacking/dayMaster
+- [ ] `buildSajuFate`(시너지 타이틀 320조합 유일·설명·올해/이달 relation·개운 처방·공유 text/url), `buildSajuShareUrl`(생년월일 미포함)
+- [ ] 단위 테스트: §10 v0.5 사주 항목(음양력 대조 5개 이상·입춘/절입 경계·자시·시 미입력·오행 합/동률·RangeError·320 타이틀 유일·`now` 고정 결정성·공유 URL 생년월일 미포함), 기존 테스트 통과, `npx tsc --noEmit`·`npm run test`·`npm run build` 통과
+
+**#10 (고밤종 — 사주 UI·광고)**
+- [ ] 결과 화면 하단 `SajuTeaserCard`("내 사주랑 합치면 무슨 팔자일까?" → `/saju?r=…` 실이동)
+- [ ] `/saju`: 결과 없을 때 안내+퀴즈 CTA, 생년월일 폼(양/음력·윤달·태어난 시 모름/시:분·숫자 키패드), 개인정보 미수집 안내 상시, 인라인 검증 오류, `sessionStorage` `kkondae.saju.v1`, 라우트 title/meta·`sitemap.xml` 추가
+- [ ] `SajuResultCard`(사주 원국 표·①오행 요약·`ElementChart` 컬러 바+레이더 차트 애니메이션·②시너지 타이틀 부적/감정서 카드·③올해/이달 주의+개운 처방 4칸·④공유 버튼·유의 문구), 430px·`prefers-reduced-motion`·접근성
+- [ ] 공유: Web Share/링크 복사(URL은 `/saju?r=`만, 생년월일 미포함), `data-google-vignette="false"`
+- [ ] `/saju` 진입 Vignette 트리거(강제 게이트 없음)·`AdSlot slot="saju"`(`VITE_ADSENSE_SLOT_SAJU`, §12.3.2 표 6번) env 미설정 시 null, `/privacy`에 사주·익명 집계 문구 추가
+- [ ] `어스트러스트` 0건, 단위/RTL 테스트·`npx tsc --noEmit`·`npm run test`·`npm run build` 통과
+
+### 16.11 운영자 설정 체크리스트 (D1 · 코드 범위 밖)
+
+1. Cloudflare 대시보드(또는 wrangler)에서 D1 데이터베이스 `kkondae-ranking` 생성 → 발급된 `database_id`를 `wrangler.toml`의 `[[d1_databases]]`에 입력해 커밋.
+2. 마이그레이션 적용: `npx wrangler d1 migrations apply kkondae-ranking --remote` (로컬 개발은 `--local`).
+3. Cloudflare Pages 프로젝트 → Settings → Bindings(또는 `wrangler.toml`)에 **Production·Preview 모두 `DB` → `kkondae-ranking`** 바인딩 확인 → 재배포.
+4. 확인: `curl https://kkondae.ustrust.stream/api/ranking` → `{"ok":true,...,"total":0,...}`, 한 번 테스트 완료 후 `total` 1 증가, `https://kkondae.ustrust.stream/ranking`·`/group`·`/saju` 직접 접속·새로고침 200.
+5. Cloudflare Pages 환경변수에 `VITE_ADSENSE_SLOT_SAJU` 추가(기존 6개 슬롯과 함께, 미설정이어도 정상 동작).
+6. D1 무료 한도(행 쓰기 10만/일 → 약 5만 참여/일) 초과 시 API 503 → 프론트 시드 폴백으로 사이트는 정상 동작. 트래픽이 커지면 유료 전환 또는 집계 경량화를 검토.
+
+### 16.12 이슈 분담 (v0.5)
+
+| 이슈 | 담당(라벨) | 제목 | 핵심 산출물 |
+|---|---|---|---|
+| #7 | 고밤순 (`for:kobamsunssalmeog1`) | `[기획/백엔드] 전국 MBTI 꼰대 랭킹·티어·백분위 계산 로직, Cloudflare Pages Functions 집계 API(/api/record·/api/ranking)+D1, 단톡방 다인 서열 정렬 로직` | `ranking.ts`·`rankingApi.ts`·`party.ts`·`rankingSeed.ts`, `functions/**`, `migrations/**`, `wrangler.toml`, 단위 테스트 |
+| #8 | 고밤종 (`for:kobamjong5`) | `[FE/바이럴] 결과 화면 랭크 배지(상위 %·티어)·/ranking 전국 MBTI 1~16위 순위표·/group 단톡방 꼰대 서열표 UI` | `RankBadgeCard`·`RankingScreen`·`PartyScreen`, 라우터·순위 애니메이션, 테스트 |
+| #9 | 고밤순 (`for:kobamsunssalmeog1`) | `[기획/로직] 0원 만세력(양·음력·간지·오행) + MBTI·꼰대력 조합 사주 팔자 풀이 엔진·문구 데이터` | `src/engine/saju/**`, `src/data/saju.ts`, 단위 테스트 |
+| #10 | 고밤종 (`for:kobamjong5`) | `[FE/바이럴] 사주 × MBTI 꼰대 팔자 풀이 UI(/saju·생년월일 입력·오행 차트·부적 감정서 카드·공유·AdSlot)` | `SajuTeaserCard`·`SajuScreen`·`SajuResultCard`·`ElementChart`, 라우터·`sitemap`·`/privacy`, 테스트 |
+
+- 기존 **#2·#5**(고밤종, OPEN)는 v0.4 범위 그대로 진행하며, v0.5 화면(랭크 배지·`/ranking`·`/group`·`/saju`)은 위 새 이슈에서 이어 맡는다. #2·#5 코멘트에 새 이슈 링크를 남긴다.
+- 고밤순의 신규 이슈(#7·#9)은 서로 독립 파일(랭킹/서열표 ↔ 사주)이라 병렬 가능하며, 고밤종의 #8·#10도 독립적으로 진행할 수 있다. 각 PR 본문에 `Closes #이슈번호`, 브랜치 `feat/issue-{번호}`.
+- v0.2~v0.4 계약(§12·§13·§15)은 그대로 유효하며, v0.5는 그 위에 얹는 확장이다(기존 시그니처 100% 하위 호환).
